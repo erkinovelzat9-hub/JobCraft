@@ -1,4 +1,9 @@
-fastapi
-uvicorn
-sqlalchemy
-psycopg2-binary
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+sqlalchemy>=2.0,<3.0
+psycopg2-binary>=2.9,<3.0
+alembic>=1.13,<2.0
+authx>=1.3,<2.0
+passlib[bcrypt]>=1.7.4,<2.0
+email-validator>=2.2,<3.0
+python-dotenv>=1.0,<2.0
