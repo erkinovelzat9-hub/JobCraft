@@ -6,18 +6,19 @@
   <title>JobCraft — вход и регистрация</title>
   <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
   <link href="/static/css/app.css" rel="stylesheet">
+  <script src="/static/js/theme.js"></script>
 </head>
-<body class="d-flex align-items-center py-5" style="min-height: 100vh;">
+<body class="jc-auth-bg d-flex align-items-center py-5" style="min-height: 100vh;">
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-sm-10 col-md-7 col-lg-5">
       <div class="text-center mb-4">
-        <h1 class="fw-bold">JobCraft</h1>
+        <a href="/vacancies" class="jc-logo fs-3 mb-2"><span class="jc-logo-mark">jc</span>JobCraft</a>
         <p class="text-muted">Платформа поиска работы и подбора персонала</p>
       </div>
-      <div class="card shadow-sm">
+      <div class="card jc-auth-card">
         <div class="card-body p-4">
-          <h3 class="text-center mb-4" id="form-title">Вход</h3>
+          <h3 class="mb-4" id="form-title">Вход</h3>
           <div id="alert-box" class="alert d-none" role="alert"></div>
 
           <!-- Вход по паролю -->
@@ -114,6 +115,7 @@
             <button class="btn btn-link p-0 text-decoration-none" id="toggle-mode">Нет аккаунта? Зарегистрироваться</button>
           </div>
           <div class="text-center mt-2 small"><a href="/vacancies" class="text-muted">Смотреть вакансии без входа →</a></div>
+          <div class="text-center mt-3"><button type="button" class="btn btn-light-gray btn-sm jc-theme-btn"></button></div>
         </div>
       </div>
     </div>
@@ -150,6 +152,7 @@
     location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
   }
 
+  if (JC.qs('mode') === 'register') show('register');
   $('toggle-mode').onclick = () => show(mode === 'login' ? 'register' : 'login');
   document.querySelectorAll('[data-go]').forEach(a => a.onclick = (e) => {
     e.preventDefault();

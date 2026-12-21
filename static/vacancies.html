@@ -6,11 +6,12 @@
   <title>Вакансии — JobCraft</title>
   <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
   <link href="/static/css/app.css" rel="stylesheet">
+  <script src="/static/js/theme.js"></script>
 </head>
 <body>
 <div id="nav"></div>
 <div class="container pb-5">
-  <form id="search-form" class="d-flex gap-2 mb-3">
+  <form id="search-form" class="jc-search d-flex gap-2">
     <input id="q" class="form-control form-control-lg" placeholder="Профессия, должность, компания или навык" maxlength="200">
     <button class="btn btn-primary btn-lg px-4">Найти</button>
   </form>
@@ -18,7 +19,7 @@
     <div class="col-lg-3" id="filters-box"></div>
     <div class="col-lg-9">
       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="m-0">Вакансии <small class="text-muted fs-6" id="total"></small></h4>
+        <div><h1 class="jc-results-title m-0">Вакансии</h1><div class="text-muted small" id="total"></div></div>
         <select id="sort" class="form-select form-select-sm w-auto">
           <option value="date">Сначала новые</option>
           <option value="salary_desc">По убыванию зарплаты</option>
@@ -42,22 +43,23 @@
       withIndustry: true,
       emptyText: 'По вашему запросу ничего не найдено. Попробуйте изменить фильтры.',
       renderItem: v => `
-        <div class="card shadow-sm mb-3"><div class="card-body">
-          <div class="d-flex justify-content-between gap-2">
-            <div>
-              <h5 class="mb-1"><a href="/vacancy?id=${v.id}" class="text-decoration-none">${JC.esc(v.title)}</a></h5>
-              <div class="salary mb-1">${JC.esc(JC.salary(v.salary_min, v.salary_max, v.currency))}</div>
-              <div class="small"><a href="/company?id=${v.employer.id}" class="text-body">${JC.esc(v.employer.company_name)}</a>
-                ${v.city ? ' · ' + JC.esc(v.city.name) : ''}</div>
+        <div class="card shadow-sm serp-item mb-3"><div class="card-body">
+          <div class="d-flex justify-content-between gap-3">
+            <div class="flex-grow-1">
+              <a href="/vacancy?id=${v.id}" class="serp-item__title">${JC.esc(v.title)}</a>
+              <div class="serp-item__salary">${JC.esc(JC.salary(v.salary_min, v.salary_max, v.currency))}</div>
+              <div class="serp-item__meta"><a href="/company?id=${v.employer.id}">${JC.esc(v.employer.company_name)}</a></div>
+              ${v.city ? `<div class="serp-item__meta">${JC.esc(v.city.name)}</div>` : ''}
             </div>
-            <div class="text-end">
-              ${v.employer.logo_url ? `<img src="${JC.esc(v.employer.logo_url)}" class="logo-sm mb-2" alt=""><br>` : ''}
-              ${isSeeker ? Search.favButton('vacancies', v.id, v.is_favorite) : ''}
-            </div>
+            ${v.employer.logo_url ? `<div><img src="${JC.esc(v.employer.logo_url)}" class="logo-sm" alt=""></div>` : ''}
           </div>
-          <div class="small text-muted mt-2">${[JC.label('experience', v.required_experience), JC.label('schedule', v.schedule), JC.label('employment_type', v.employment_type)].filter(Boolean).map(JC.esc).join(' · ')}</div>
-          <div class="mt-2">${JC.skillsHtml(v.skills)}</div>
-          <div class="small text-muted">${JC.date(v.published_at)}</div>
+          <div class="serp-item__chips">${JC.chips([JC.label('experience', v.required_experience), JC.label('schedule', v.schedule), JC.label('employment_type', v.employment_type)])}</div>
+          ${v.skills && v.skills.length ? `<div>${JC.skillsHtml(v.skills.slice(0, 6))}</div>` : ''}
+          <div class="serp-item__actions">
+            ${isSeeker || !user ? `<a href="/vacancy?id=${v.id}#respond" class="btn btn-respond btn-sm">Откликнуться</a>` : ''}
+            ${isSeeker ? Search.favButton('vacancies', v.id, v.is_favorite) : ''}
+            <span class="serp-item__date ms-auto">${JC.date(v.published_at)}</span>
+          </div>
         </div></div>`,
     });
   })();

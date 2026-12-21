@@ -1,15 +1,184 @@
-body { background: #f5f7fb; }
-.navbar-brand { font-weight: 700; letter-spacing: .3px; }
-.card { border: 0; border-radius: .75rem; }
-.card.shadow-sm:hover { box-shadow: 0 .25rem .75rem rgba(0,0,0,.08) !important; }
-.avatar { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; background: #e9ecef; }
-.logo { width: 96px; height: 96px; object-fit: contain; border-radius: .5rem; background: #fff; border: 1px solid #e9ecef; }
-.logo-sm { width: 48px; height: 48px; object-fit: contain; border-radius: .35rem; background: #fff; border: 1px solid #e9ecef; }
-.tag { display: inline-block; background: #eef2ff; color: #3b4cca; border-radius: 1rem; padding: .1rem .6rem; margin: 0 .25rem .25rem 0; font-size: .85rem; }
-.salary { font-weight: 600; color: #198754; }
-.status-badge { font-size: .8rem; }
-.pre-line { white-space: pre-line; }
+/* JobCraft — тема в стиле популярных площадок поиска работы (светлый интерфейс,
+   белые карточки со скруглением, синие ссылки, зелёная кнопка «Откликнуться»). */
+:root, [data-bs-theme=light] {
+  --jc-red: #e8262b;
+  --jc-blue: #0070ff;
+  --jc-blue-hover: #005fd9;
+  --jc-green: #0dc267;
+  --jc-green-hover: #0baf5c;
+  --jc-text: #000;
+  --jc-muted: #768694;
+  --jc-border: #dce3eb;
+  --jc-bg: #f4f6fb;
+  --jc-surface: #fff;
+  --jc-hover: #e8edf5;
+  --jc-accent-soft: #eef5ff;
+  --jc-green-soft: #e5f8ee;
+  --jc-green-text: #078a46;
+  --jc-shadow: rgba(17, 38, 69, .08);
+  --jc-radius: 16px;
+}
+[data-bs-theme=dark] {
+  --jc-blue: #3d8bff;
+  --jc-blue-hover: #6aa6ff;
+  --jc-text: #e8ebef;
+  --jc-muted: #94a1b2;
+  --jc-border: #2e3540;
+  --jc-bg: #111418;
+  --jc-surface: #1b1f25;
+  --jc-hover: #262c34;
+  --jc-accent-soft: #1a2a42;
+  --jc-green-soft: #12301f;
+  --jc-green-text: #4fd98f;
+  --jc-shadow: rgba(0, 0, 0, .45);
+}
+:root, [data-bs-theme=light], [data-bs-theme=dark] {
+  --bs-body-font-family: "Arial", "Helvetica Neue", Helvetica, sans-serif;
+  --bs-body-color: var(--jc-text);
+  --bs-body-bg: var(--jc-bg);
+  --bs-emphasis-color: var(--jc-text);
+  --bs-tertiary-bg: var(--jc-bg);
+  --bs-secondary-bg: var(--jc-hover);
+  --bs-link-color: var(--jc-blue);
+  --bs-link-hover-color: var(--jc-blue-hover);
+  --bs-primary: var(--jc-blue);
+  --bs-success: var(--jc-green);
+  --bs-border-color: var(--jc-border);
+  --bs-secondary-color: var(--jc-muted);
+  --bs-card-bg: var(--jc-surface);
+  --bs-border-radius: 12px;
+  --bs-border-radius-sm: 8px;
+  --bs-border-radius-lg: 16px;
+}
+:root, [data-bs-theme=light] { --bs-link-color-rgb: 0, 112, 255; --bs-link-hover-color-rgb: 0, 95, 217; }
+html[data-bs-theme=dark] { --bs-link-color-rgb: 61, 139, 255; --bs-link-hover-color-rgb: 106, 166, 255; color-scheme: dark; }
+
+body { background: var(--jc-bg); color: var(--jc-text); font-size: 15px; }
+.card { --bs-card-bg: var(--jc-surface); --bs-card-color: var(--jc-text); }
+.form-control, .form-select { background-color: var(--jc-surface); color: var(--jc-text); }
+.dropdown-menu { --bs-dropdown-bg: var(--jc-surface); --bs-dropdown-border-color: var(--jc-border); --bs-dropdown-link-hover-bg: var(--jc-hover); border-radius: 12px; }
+.bg-white { background-color: var(--jc-surface) !important; }
+.bg-light { background-color: var(--jc-bg) !important; }
+a { text-decoration: none; }
+a:hover { text-decoration: none; }
+.text-muted { color: var(--jc-muted) !important; }
+h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -.2px; }
+
+/* ---------- Шапка ---------- */
+.jc-header { background: var(--jc-surface); border-bottom: 1px solid var(--jc-border); margin-bottom: 24px; }
+.jc-header .navbar { padding: 10px 0; }
+.jc-logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; color: var(--jc-text) !important; }
+.jc-logo-mark {
+  width: 34px; height: 34px; border-radius: 10px; background: var(--jc-red); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; letter-spacing: -.5px;
+}
+.jc-header .nav-link { white-space: nowrap; color: var(--jc-text); font-weight: 500; padding: 8px 14px !important; border-radius: 10px; }
+.jc-header .nav-link:hover { background: var(--jc-bg); color: var(--jc-text); }
+.jc-header .nav-link.active { color: var(--jc-blue); }
+.jc-header .btn { white-space: nowrap; }
+.jc-user { color: var(--jc-muted); font-size: 13px; }
+.jc-header-search { max-width: 340px; }
+.jc-header-search .form-control { background: var(--jc-bg); border-color: transparent; }
+.jc-header-search .form-control:focus { background: var(--jc-surface); }
+
+/* ---------- Кнопки и поля ---------- */
+.btn { font-weight: 500; border-radius: 12px; padding: 8px 18px; }
+.btn-sm { border-radius: 10px; padding: 5px 12px; }
+.btn-lg { border-radius: 14px; padding: 12px 24px; font-size: 17px; }
+.btn-primary { --bs-btn-bg: var(--jc-blue); --bs-btn-border-color: var(--jc-blue); --bs-btn-hover-bg: var(--jc-blue-hover);
+  --bs-btn-hover-border-color: var(--jc-blue-hover); --bs-btn-active-bg: var(--jc-blue-hover); --bs-btn-active-border-color: var(--jc-blue-hover);
+  --bs-btn-disabled-bg: var(--jc-blue); --bs-btn-disabled-border-color: var(--jc-blue); }
+.btn-outline-primary { --bs-btn-color: var(--jc-blue); --bs-btn-border-color: var(--jc-border); --bs-btn-hover-bg: var(--jc-accent-soft);
+  --bs-btn-hover-color: var(--jc-blue); --bs-btn-hover-border-color: var(--jc-blue); --bs-btn-active-bg: var(--jc-accent-soft);
+  --bs-btn-active-color: var(--jc-blue); --bs-btn-active-border-color: var(--jc-blue); }
+.btn-success, .btn-respond { --bs-btn-color: #fff; --bs-btn-bg: var(--jc-green); --bs-btn-border-color: var(--jc-green);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--jc-green-hover); --bs-btn-hover-border-color: var(--jc-green-hover);
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--jc-green-hover); --bs-btn-active-border-color: var(--jc-green-hover); }
+.btn-light-gray { --bs-btn-bg: var(--jc-bg); --bs-btn-border-color: var(--jc-bg); --bs-btn-hover-bg: var(--jc-hover); --bs-btn-hover-border-color: var(--jc-hover); --bs-btn-color: var(--jc-text); --bs-btn-hover-color: var(--jc-text); --bs-btn-active-bg: var(--jc-hover); --bs-btn-active-color: var(--jc-text); }
+.form-control, .form-select { border-color: var(--jc-border); border-radius: 12px; }
+.form-control-sm, .form-select-sm { border-radius: 10px; }
+.form-control-lg { border-radius: 14px; font-size: 17px; }
+.form-control:focus, .form-select:focus { border-color: var(--jc-blue); box-shadow: 0 0 0 3px rgba(0, 112, 255, .15); }
+.form-check-input:checked { background-color: var(--jc-blue); border-color: var(--jc-blue); }
+.form-label { font-weight: 500; }
+
+/* ---------- Карточки ---------- */
+.card { border: 1px solid var(--jc-border); border-radius: var(--jc-radius); box-shadow: none !important; }
+.card.shadow-sm { transition: box-shadow .15s ease; }
+.card.shadow-sm:hover { box-shadow: 0 6px 20px var(--jc-shadow) !important; }
+.card-body { padding: 20px 24px; }
+.table { --bs-table-bg: transparent; }
+.list-group-item { border-color: var(--jc-border); }
+.alert { border-radius: 12px; border: 0; }
+.nav-tabs .nav-link, .nav-pills .nav-link { border-radius: 10px; }
+.pagination { gap: 6px; }
+.page-link { border: 0; border-radius: 10px !important; color: var(--jc-text); background: var(--jc-surface); min-width: 38px; text-align: center; }
+.page-item.active .page-link { background: var(--jc-text); color: var(--jc-surface); }
+.page-item.disabled .page-link { background: transparent; }
+
+/* ---------- Поиск ---------- */
+.jc-search { background: var(--jc-surface); border-radius: var(--jc-radius); padding: 16px; border: 1px solid var(--jc-border); margin-bottom: 20px; }
+.jc-search .form-control { background: var(--jc-bg); border-color: transparent; }
+.jc-search .form-control:focus { background: var(--jc-surface); border-color: var(--jc-blue); }
+.jc-filters .card-body { padding: 20px; }
+.jc-filters .filter-title { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.jc-filters .form-check-label { font-size: 14px; }
+.jc-results-title { font-size: 22px; }
+
+/* Карточка вакансии / резюме в выдаче */
+.serp-item .card-body { padding: 24px; }
+.serp-item__title { font-size: 20px; font-weight: 700; line-height: 1.25; margin-bottom: 6px; display: inline-block; }
+.serp-item__title:hover { color: var(--jc-blue-hover); }
+.serp-item__salary { font-size: 18px; font-weight: 400; margin-bottom: 10px; }
+.serp-item__meta { font-size: 14px; color: var(--jc-text); }
+.serp-item__meta a { color: var(--jc-text); }
+.serp-item__meta a:hover { color: var(--jc-blue); }
+.serp-item__chips { margin: 10px 0 4px; }
+.chip { display: inline-block; background: var(--jc-bg); color: var(--jc-text); border-radius: 8px; padding: 3px 10px; font-size: 13px; margin: 0 6px 6px 0; }
+.chip-green { background: var(--jc-green-soft); color: var(--jc-green-text); }
+.serp-item__actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.serp-item__date { font-size: 13px; color: var(--jc-muted); }
+
+/* ---------- Прочее ---------- */
+.avatar { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; background: var(--jc-bg); }
+.logo { width: 96px; height: 96px; object-fit: contain; border-radius: 14px; background: var(--jc-surface); border: 1px solid var(--jc-border); }
+.logo-sm { width: 52px; height: 52px; object-fit: contain; border-radius: 12px; background: var(--jc-surface); border: 1px solid var(--jc-border); }
+.tag { display: inline-block; background: var(--jc-bg); color: var(--jc-text); border-radius: 8px; padding: 4px 10px; margin: 0 6px 6px 0; font-size: 14px; }
+.salary { font-weight: 400; color: var(--jc-text); }
+.vacancy-title { font-size: 32px; font-weight: 700; line-height: 1.15; }
+.status-badge { font-size: 12px; font-weight: 500; border-radius: 8px; padding: 4px 8px; }
+.pre-line { white-space: pre-line; line-height: 1.55; }
+.fav-btn { border-radius: 10px !important; }
+.fav-btn.btn-outline-warning { --bs-btn-color: var(--jc-muted); --bs-btn-border-color: var(--jc-border); --bs-btn-hover-bg: #fff7e0; --bs-btn-hover-color: #e0a100; --bs-btn-hover-border-color: #ffd66b; }
+.fav-btn.btn-warning { --bs-btn-bg: #ffd66b; --bs-btn-border-color: #ffd66b; --bs-btn-color: #6b4e00; }
+
+/* Главная личного кабинета */
+.jc-hero { background: var(--jc-surface); border: 1px solid var(--jc-border); border-radius: 24px; padding: 40px; margin-bottom: 24px; }
+.jc-hero h1 { font-size: 36px; margin-bottom: 20px; }
+.jc-tile { display: block; height: 100%; background: var(--jc-surface); border: 1px solid var(--jc-border); border-radius: var(--jc-radius); padding: 20px 24px; color: var(--jc-text); transition: box-shadow .15s ease; }
+.jc-tile:hover { box-shadow: 0 6px 20px var(--jc-shadow); color: var(--jc-text); }
+.jc-tile h5 { margin-bottom: 6px; }
+.jc-tile p { color: var(--jc-muted); font-size: 14px; margin: 0; }
+.jc-tile-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--jc-bg); display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 14px; }
+
+/* Страница входа */
+.jc-auth-bg { background: var(--jc-bg); }
+.jc-auth-card { border-radius: 24px; }
+.jc-auth-card .card-body { padding: 32px !important; }
+
+.jc-footer { color: var(--jc-muted); font-size: 13px; padding: 32px 0; margin-top: 32px; border-top: 1px solid var(--jc-border); background: var(--jc-surface); }
+
 @media (max-width: 576px) {
   .container { padding-left: .75rem; padding-right: .75rem; }
   h1, .h1 { font-size: 1.6rem; }
+  .vacancy-title { font-size: 24px; }
+  .jc-hero { padding: 24px; }
+  .jc-hero h1 { font-size: 26px; }
+  .serp-item .card-body, .card-body { padding: 16px; }
 }
+
+/* Переключатель темы */
+.jc-theme-btn { width: 36px; height: 36px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; }
+[data-bs-theme=dark] .navbar-toggler-icon { filter: invert(1); }
+[data-bs-theme=dark] .table { --bs-table-color: var(--jc-text); --bs-table-border-color: var(--jc-border); }
+[data-bs-theme=dark] .fav-btn.btn-warning { --bs-btn-bg: #c99a1e; --bs-btn-border-color: #c99a1e; --bs-btn-color: #1b1f25; }

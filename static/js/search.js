@@ -10,17 +10,17 @@ const Search = (() => {
     container.innerHTML = `
       <button type="button" class="btn btn-outline-secondary w-100 d-lg-none mb-2" data-bs-toggle="collapse" data-bs-target="#filters-collapse">Фильтры</button>
       <div class="collapse d-lg-block" id="filters-collapse">
-      <form id="filters" class="card shadow-sm"><div class="card-body">
-        <div class="mb-3"><label class="form-label small fw-semibold">Город</label><select name="city_id" class="form-select form-select-sm">${await JC.dirOptions('cities', '', 'Любой')}</select></div>
-        ${withIndustry ? `<div class="mb-3"><label class="form-label small fw-semibold">Отрасль</label><select name="industry_id" class="form-select form-select-sm">${await JC.dirOptions('industries', '', 'Любая')}</select></div>` : ''}
-        <div class="mb-3"><label class="form-label small fw-semibold">Зарплата</label>
+      <form id="filters" class="card jc-filters"><div class="card-body">
+        <div class="mb-3"><label class="filter-title d-block">Город</label><select name="city_id" class="form-select form-select-sm">${await JC.dirOptions('cities', '', 'Любой')}</select></div>
+        ${withIndustry ? `<div class="mb-3"><label class="filter-title d-block">Отрасль</label><select name="industry_id" class="form-select form-select-sm">${await JC.dirOptions('industries', '', 'Любая')}</select></div>` : ''}
+        <div class="mb-3"><label class="filter-title d-block">Зарплата</label>
           <div class="input-group input-group-sm mb-1"><input name="salary_from" type="number" min="0" class="form-control" placeholder="от"><input name="salary_to" type="number" min="0" class="form-control" placeholder="до"></div>
           <select name="currency" class="form-select form-select-sm">${JC.options(en.currency, '', 'Любая валюта')}</select></div>
-        <div class="mb-3"><label class="form-label small fw-semibold">Ключевые навыки</label>
+        <div class="mb-3"><label class="filter-title d-block">Ключевые навыки</label>
           <input name="skills" class="form-control form-control-sm" list="skills-dl" placeholder="через запятую"><datalist id="skills-dl"></datalist></div>
-        <div class="mb-3"><div class="small fw-semibold mb-1">Опыт работы</div>${checks('experience', en.experience)}</div>
-        <div class="mb-3"><div class="small fw-semibold mb-1">График</div>${checks('schedule', en.schedule)}</div>
-        <div class="mb-3"><div class="small fw-semibold mb-1">Тип занятости</div>${checks('employment_type', en.employment_type)}</div>
+        <div class="mb-3"><div class="filter-title">Опыт работы</div>${checks('experience', en.experience)}</div>
+        <div class="mb-3"><div class="filter-title">График</div>${checks('schedule', en.schedule)}</div>
+        <div class="mb-3"><div class="filter-title">Тип занятости</div>${checks('employment_type', en.employment_type)}</div>
         <button class="btn btn-primary btn-sm w-100">Применить</button>
         <button type="button" class="btn btn-link btn-sm w-100" id="reset-filters">Сбросить</button>
       </div></form></div>`;
@@ -66,6 +66,13 @@ const Search = (() => {
     container.onclick = (e) => { const a = e.target.closest('a[data-p]'); if (a) { e.preventDefault(); onPage(Number(a.dataset.p)); } };
   }
 
+  function plural(n) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return 'результат';
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'результата';
+    return 'результатов';
+  }
+
   // Общий цикл страницы поиска
   async function init({ endpoint, renderItem, emptyText, withIndustry }) {
     await renderFilters(document.getElementById('filters-box'), { withIndustry });
@@ -81,7 +88,7 @@ const Search = (() => {
       list.innerHTML = '<div class="text-center text-muted py-4">Загрузка…</div>';
       try {
         const data = await JC.api('GET', endpoint + '?' + params);
-        document.getElementById('total').textContent = `Найдено: ${data.total}`;
+        document.getElementById('total').textContent = `Найдено ${data.total} ${plural(data.total)}`;
         list.innerHTML = data.items.length ? data.items.map(renderItem).join('') : `<div class="text-center text-muted py-5">${emptyText}</div>`;
         pagination(document.getElementById('pager'), data.page, data.pages, (p) => { page = p; run(); window.scrollTo(0, 0); });
       } catch (err) { list.innerHTML = `<div class="alert alert-danger">${JC.esc(err.message)}</div>`; }
