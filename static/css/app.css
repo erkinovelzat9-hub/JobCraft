@@ -1,0 +1,15 @@
+body { background: #f5f7fb; }
+.navbar-brand { font-weight: 700; letter-spacing: .3px; }
+.card { border: 0; border-radius: .75rem; }
+.card.shadow-sm:hover { box-shadow: 0 .25rem .75rem rgba(0,0,0,.08) !important; }
+.avatar { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; background: #e9ecef; }
+.logo { width: 96px; height: 96px; object-fit: contain; border-radius: .5rem; background: #fff; border: 1px solid #e9ecef; }
+.logo-sm { width: 48px; height: 48px; object-fit: contain; border-radius: .35rem; background: #fff; border: 1px solid #e9ecef; }
+.tag { display: inline-block; background: #eef2ff; color: #3b4cca; border-radius: 1rem; padding: .1rem .6rem; margin: 0 .25rem .25rem 0; font-size: .85rem; }
+.salary { font-weight: 600; color: #198754; }
+.status-badge { font-size: .8rem; }
+.pre-line { white-space: pre-line; }
+@media (max-width: 576px) {
+  .container { padding-left: .75rem; padding-right: .75rem; }
+  h1, .h1 { font-size: 1.6rem; }
+}
