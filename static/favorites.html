@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Избранное — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <h2 class="mb-4">Избранное</h2>
+  <div id="list"></div>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/search.js"></script>
+<script>
+  (async () => {
+    const user = await JC.page('favorites', ['job_seeker', 'employer']);
+    const list = document.getElementById('list');
+    if (user.role === 'job_seeker') {
+      const items = await JC.api('GET', '/api/favorites/vacancies');
+      list.innerHTML = items.map(v => `
+        <div class="card shadow-sm mb-3"><div class="card-body d-flex justify-content-between gap-2">
+          <div>
+            <h5 class="mb-1"><a href="/vacancy?id=${v.id}" class="text-decoration-none">${JC.esc(v.title)}</a></h5>
+            <div class="salary">${JC.esc(JC.salary(v.salary_min, v.salary_max, v.currency))}</div>
+            <div class="small">${JC.esc(v.employer.company_name)}${v.city ? ' · ' + JC.esc(v.city.name) : ''}</div>
+            ${v.status !== 'published' ? '<div class="small text-danger">Вакансия больше не активна</div>' : ''}
+          </div>
+          <div>${Search.favButton('vacancies', v.id, true)}</div>
+        </div></div>`).join('') || '<div class="text-center text-muted py-5">Нажмите ★ у вакансии, чтобы сохранить её здесь. <a href="/vacancies">Перейти к вакансиям</a></div>';
+    } else {
+      const items = await JC.api('GET', '/api/favorites/resumes');
+      list.innerHTML = items.map(r => `
+        <div class="card shadow-sm mb-3"><div class="card-body d-flex justify-content-between gap-2">
+          <div>
+            <h5 class="mb-1"><a href="/resume?id=${r.id}" class="text-decoration-none">${JC.esc(r.desired_position)}</a></h5>
+            <div class="salary">${r.desired_salary ? JC.money(r.desired_salary) + ' ' + JC.esc(r.currency) : 'Зарплата не указана'}</div>
+            <div class="small">${JC.esc(JC.personName(r.job_seeker))}${r.city ? ' · ' + JC.esc(r.city.name) : ''}</div>
+            ${r.status !== 'published' ? '<div class="small text-danger">Резюме скрыто или снято с публикации</div>' : ''}
+          </div>
+          <div>${Search.favButton('resumes', r.id, true)}</div>
+        </div></div>`).join('') || '<div class="text-center text-muted py-5">Нажмите ★ у резюме, чтобы сохранить его здесь. <a href="/resumes">Перейти к поиску резюме</a></div>';
+    }
+    // Убираем карточку после снятия из избранного
+    list.addEventListener('fav-changed', (e) => { if (!e.detail.active) e.target.closest('.card').remove(); });
+  })();
+</script>
+</body>
+</html>

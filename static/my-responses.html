@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои отклики — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <h2 class="mb-4">Мои отклики</h2>
+  <div id="alert" class="alert d-none"></div>
+  <div id="list"></div>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+  const alertBox = document.getElementById('alert');
+  async function load() {
+    const items = await JC.api('GET', '/api/my/responses');
+    const list = document.getElementById('list');
+    if (!items.length) {
+      list.innerHTML = '<div class="text-center text-muted py-5">Вы ещё не откликались на вакансии. <a href="/vacancies">Найти вакансию</a></div>';
+      return;
+    }
+    list.innerHTML = items.map(r => `
+      <div class="card shadow-sm mb-3"><div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <div>
+            <h5 class="mb-1"><a href="/vacancy?id=${r.vacancy.id}" class="text-decoration-none">${JC.esc(r.vacancy.title)}</a></h5>
+            <div class="small">${JC.esc(r.vacancy.employer.company_name)} · ${JC.esc(JC.salary(r.vacancy.salary_min, r.vacancy.salary_max, r.vacancy.currency))}</div>
+            <div class="small text-muted">Резюме: <a href="/resume?id=${r.resume.id}">${JC.esc(r.resume.desired_position)}</a> · отправлен ${JC.date(r.created_at)}, обновлён ${JC.date(r.updated_at)}</div>
+          </div>
+          <div>${JC.badge('response_status', r.status)}</div>
+        </div>
+        ${r.employer_comment ? `<div class="alert alert-${r.status === 'invited' ? 'success' : 'secondary'} py-2 mt-2 mb-0 small"><b>Сообщение работодателя:</b> <span class="pre-line">${JC.esc(r.employer_comment)}</span></div>` : ''}
+        ${r.can_withdraw ? `<button class="btn btn-sm btn-outline-danger mt-3" data-id="${r.id}">Отозвать отклик</button>` : ''}
+      </div></div>`).join('');
+  }
+  document.getElementById('list').onclick = async (e) => {
+    const btn = e.target.closest('button[data-id]'); if (!btn) return;
+    if (!confirm('Отозвать отклик? Работодатель больше не увидит его.')) return;
+    try { await JC.api('POST', `/api/my/responses/${btn.dataset.id}/withdraw`); await load(); }
+    catch (err) { JC.alert(alertBox, err.message); }
+  };
+  (async () => { await JC.page('my-responses', ['job_seeker']); await load(); })();
+</script>
+</body>
+</html>

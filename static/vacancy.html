@@ -15,6 +15,47 @@
 </div>
 <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script src="/static/js/app.js"></script>
+<script src="/static/js/search.js"></script>
+<script>
+  // Отклик и избранное для соискателя
+  window.afterVacancyRender = async (v, user) => {
+    const box = document.getElementById('actions');
+    if (!user) {
+      box.innerHTML = `<a href="/?next=${encodeURIComponent(location.pathname + location.search)}" class="btn btn-primary w-100 mb-3">Войдите, чтобы откликнуться</a>`;
+      return;
+    }
+    if (user.role !== 'job_seeker') return;
+    const fav = Search.favButton('vacancies', v.id, v.is_favorite).replace('btn-sm', '');
+    if (v.my_response_status && v.my_response_status !== 'withdrawn') {
+      box.innerHTML = `<div class="alert alert-info">Вы откликнулись. Статус: ${JC.badge('response_status', v.my_response_status)}<br><a href="/my/responses" class="small">Мои отклики</a></div><div class="mb-3">${fav}</div>`;
+      return;
+    }
+    if (v.status !== 'published') { box.innerHTML = '<div class="alert alert-secondary">Вакансия закрыта</div>'; return; }
+    const resumes = (await JC.api('GET', '/api/my/resumes')).filter(r => ['published', 'hidden'].includes(r.status));
+    if (!resumes.length) {
+      box.innerHTML = `<div class="alert alert-warning small">Чтобы откликнуться, нужно резюме, прошедшее модерацию. <a href="/my/resumes">Мои резюме</a></div><div class="mb-3">${fav}</div>`;
+      return;
+    }
+    box.innerHTML = `
+      <div class="card shadow-sm mb-3"><div class="card-body">
+        <h6>Откликнуться</h6>
+        <div id="resp-alert" class="alert d-none"></div>
+        <form id="respond-form">
+          <select name="resume_id" class="form-select form-select-sm mb-2">${JC.options(Object.fromEntries(resumes.map(r => [r.id, r.desired_position])))}</select>
+          <textarea name="cover_letter" rows="4" maxlength="5000" class="form-control form-control-sm mb-2" placeholder="Сопроводительное письмо (необязательно)"></textarea>
+          <button class="btn btn-primary w-100">Откликнуться</button>
+        </form>
+      </div></div><div class="mb-3">${fav}</div>`;
+    document.getElementById('respond-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const d = JC.formData(e.target);
+      try {
+        await JC.api('POST', '/api/responses', { vacancy_id: v.id, resume_id: Number(d.resume_id), cover_letter: d.cover_letter });
+        box.innerHTML = `<div class="alert alert-success">Отклик отправлен! Следите за статусом в разделе <a href="/my/responses">Мои отклики</a>.</div><div class="mb-3">${fav}</div>`;
+      } catch (err) { JC.alert(document.getElementById('resp-alert'), err.message); }
+    };
+  };
+</script>
 <script>
   function render(v, user) {
     const e = v.employer;

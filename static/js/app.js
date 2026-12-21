@@ -108,7 +108,7 @@ const JC = (() => {
     ],
   };
   // Реализованные страницы; остальные пункты меню скрываются, пока страница не готова.
-  const READY_PAGES = ['/dashboard', '/profile', '/my/resumes', '/my/vacancies'];
+  const READY_PAGES = ['/dashboard', '/profile', '/my/resumes', '/my/vacancies', '/vacancies', '/resumes', '/my/responses', '/employer/responses', '/favorites'];
   function availablePages() { return READY_PAGES; }
 
   async function nav(active) {

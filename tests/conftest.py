@@ -52,6 +52,13 @@ def db():
         yield session
 
 
+@pytest.fixture(autouse=True)
+def _background_sessions(monkeypatch):
+    from app.services import notifications
+
+    monkeypatch.setattr(notifications, "session_factory", TestingSession)
+
+
 @pytest.fixture
 def client(db):
     def _get_db():
@@ -140,3 +147,19 @@ VACANCY = {
 def publish(client, admin_headers, kind, obj_id):
     r = client.post(f"/api/admin/moderation/{kind}/{obj_id}/approve", headers=admin_headers)
     assert r.status_code == 200, r.text
+
+
+def published_vacancy(client, employer, admin, **overrides) -> int:
+    r = client.post("/api/my/vacancies", headers=employer, json={**VACANCY, **overrides})
+    assert r.status_code == 201, r.text
+    publish(client, admin, "vacancies", r.json()["id"])
+    return r.json()["id"]
+
+
+def published_resume(client, seeker, admin, **overrides) -> int:
+    r = client.post("/api/my/resumes", headers=seeker, json={**RESUME, **overrides})
+    assert r.status_code == 201, r.text
+    rid = r.json()["id"]
+    client.post(f"/api/my/resumes/{rid}/submit", headers=seeker)
+    publish(client, admin, "resumes", rid)
+    return rid

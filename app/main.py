@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from app import config
 from app.enums import LABELS
 from app.files import ensure_media_dir
-from app.routers import admin, directories, profiles, resumes, vacancies
+from app.routers import admin, directories, favorites, profiles, responses, resumes, search, vacancies
 from app.routers import auth as auth_router
 from app.security import auth
 
@@ -25,7 +25,8 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     return JSONResponse(status_code=422, content={"detail": "; ".join(messages), "errors": messages})
 
 
-for r in (auth_router, directories, profiles, resumes, vacancies, admin):
+# search подключается раньше resumes/vacancies, чтобы /api/resumes и /api/vacancies не путались с /{id}
+for r in (auth_router, directories, profiles, search, resumes, vacancies, responses, favorites, admin):
     app.include_router(r.router)
 
 
@@ -63,6 +64,11 @@ PAGES = {
     "/resume": "resume.html",
     "/vacancy": "vacancy.html",
     "/company": "company.html",
+    "/vacancies": "vacancies.html",
+    "/resumes": "resumes.html",
+    "/my/responses": "my-responses.html",
+    "/employer/responses": "employer-responses.html",
+    "/favorites": "favorites.html",
 }
 
 

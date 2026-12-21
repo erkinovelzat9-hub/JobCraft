@@ -15,6 +15,14 @@
 </div>
 <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script src="/static/js/app.js"></script>
+<script src="/static/js/search.js"></script>
+<script>
+  window.afterResumeRender = (r, user) => {
+    if (user.role === 'employer') {
+      document.getElementById('extra').innerHTML = Search.favButton('resumes', r.id, r.is_favorite).replace('btn-sm', '') + ' <span class="small text-muted">в избранное</span>';
+    }
+  };
+</script>
 <script>
   function years(birth) {
     if (!birth) return '';
