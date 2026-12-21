@@ -29,6 +29,17 @@ services:
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
       JWT_COOKIE_SECURE: ${JWT_COOKIE_SECURE:-false}
       MEDIA_DIR: /app/media
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8000}
+      REQUIRE_VERIFICATION: ${REQUIRE_VERIFICATION:-true}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-JobCraft <no-reply@example.com>}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      SMTP_SSL: ${SMTP_SSL:-false}
+      SMS_GATEWAY_URL: ${SMS_GATEWAY_URL:-}
+      SMS_GATEWAY_TOKEN: ${SMS_GATEWAY_TOKEN:-}
     volumes:
       - media_data:/app/media
     ports:

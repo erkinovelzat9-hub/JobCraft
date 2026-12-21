@@ -71,13 +71,37 @@ def client(db):
     app.dependency_overrides.clear()
 
 
-def register(client, role="job_seeker", email=None, phone=None, password="Secret123"):
+def last_code(to: str) -> str:
+    """Последний одноразовый код, «отправленный» на адрес/телефон (из OUTBOX)."""
+    import re
+
+    from app.services.messaging import OUTBOX
+
+    for msg in reversed(OUTBOX):
+        if msg["to"] == to:
+            return re.search(r"код: (\d{6})", msg["body"]).group(1)
+    raise AssertionError(f"Код для {to} не отправлялся")
+
+
+def register(client, role="job_seeker", email=None, phone=None, password="Secret123", verify=True):
     payload = {"password": password, "role": role}
     if email:
         payload["email"] = email
     if phone:
         payload["phone"] = phone
-    return client.post("/api/auth/register", json=payload)
+    r = client.post("/api/auth/register", json=payload)
+    if verify and r.status_code == 201 and r.json().get("verification_required"):
+        login = email.lower() if email else r_phone(phone)
+        v = client.post("/api/auth/verify", json={"login": login, "code": last_code(login)})
+        assert v.status_code == 200, v.text
+        client.cookies.clear()
+    return r
+
+
+def r_phone(phone: str) -> str:
+    from app.schemas.auth import normalize_phone
+
+    return normalize_phone(phone)
 
 
 def login_headers(client, login, password="Secret123") -> dict:

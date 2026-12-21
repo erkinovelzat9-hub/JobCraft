@@ -23,8 +23,15 @@ const JC = (() => {
     try { data = text ? JSON.parse(text) : null; } catch { data = text; }
     if (!resp.ok) {
       if (resp.status === 401 && !opts.allow401) { location.href = '/?next=' + encodeURIComponent(location.pathname + location.search); }
-      const detail = data && data.detail ? (typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail)) : 'Ошибка ' + resp.status;
-      const err = new Error(detail); err.status = resp.status; err.data = data; throw err;
+      let detail = 'Ошибка ' + resp.status;
+      let code = null;
+      if (data && data.detail) {
+        if (typeof data.detail === 'string') detail = data.detail;
+        else if (data.detail.message) { detail = data.detail.message; code = data.detail.code || null; }
+        else detail = JSON.stringify(data.detail);
+      }
+      if (resp.status === 429 && !(data && data.detail)) detail = 'Слишком много запросов, попробуйте позже';
+      const err = new Error(detail); err.status = resp.status; err.code = code; err.data = data; throw err;
     }
     return data;
   }
@@ -108,7 +115,7 @@ const JC = (() => {
     ],
   };
   // Реализованные страницы; остальные пункты меню скрываются, пока страница не готова.
-  const READY_PAGES = ['/dashboard', '/profile', '/my/resumes', '/my/vacancies', '/vacancies', '/resumes', '/my/responses', '/employer/responses', '/favorites'];
+  const READY_PAGES = ['/dashboard', '/profile', '/my/resumes', '/my/vacancies', '/vacancies', '/resumes', '/my/responses', '/employer/responses', '/favorites', '/admin', '/admin/users', '/admin/directories'];
   function availablePages() { return READY_PAGES; }
 
   async function nav(active) {

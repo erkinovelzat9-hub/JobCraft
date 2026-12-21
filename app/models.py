@@ -26,6 +26,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 from app.enums import (
+    CodePurpose,
     ContactsVisibility,
     Currency,
     EmploymentType,
@@ -336,3 +337,23 @@ class FavoriteVacancy(Base):
     created_at: Mapped[datetime] = _now()
 
     vacancy: Mapped["Vacancy"] = relationship()
+
+
+# --------------------------------------------------------------------------- #
+# Одноразовые коды (подтверждение регистрации, сброс пароля, вход по коду)
+# --------------------------------------------------------------------------- #
+class OneTimeCode(Base):
+    __tablename__ = "one_time_codes"
+    __table_args__ = (
+        _in("purpose", CodePurpose, "ck_one_time_codes_purpose"),
+        Index("ix_one_time_codes_user_purpose", "user_id", "purpose"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    purpose: Mapped[str] = mapped_column(String(20))
+    code_hash: Mapped[str] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(default=0, server_default="0")
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = _now()

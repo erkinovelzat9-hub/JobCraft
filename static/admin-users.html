@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пользователи — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <h2 class="mb-4">Пользователи</h2>
+  <form id="filters" class="row g-2 mb-3">
+    <div class="col-md-6"><input name="q" class="form-control" placeholder="E-mail, телефон, имя или компания"></div>
+    <div class="col-6 col-md-2"><select name="role" class="form-select"></select></div>
+    <div class="col-6 col-md-2"><select name="blocked" class="form-select">
+      <option value="">Все</option><option value="false">Активные</option><option value="true">Заблокированные</option></select></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Найти</button></div>
+  </form>
+  <div id="alert" class="alert d-none"></div>
+  <div class="small text-muted mb-2" id="total"></div>
+  <div class="table-responsive"><table class="table table-sm align-middle bg-white">
+    <thead><tr><th>ID</th><th>Логин</th><th>Имя / компания</th><th>Роль</th><th>Регистрация</th><th>Статус</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+  const alertBox = document.getElementById('alert');
+  const form = document.getElementById('filters');
+
+  async function load() {
+    const params = new URLSearchParams(Object.entries(JC.formData(form)).filter(([, v]) => v));
+    const data = await JC.api('GET', '/api/admin/users?' + params);
+    document.getElementById('total').textContent = `Найдено: ${data.total}`;
+    document.getElementById('rows').innerHTML = data.items.map(u => `
+      <tr data-id="${u.id}">
+        <td>${u.id}</td>
+        <td>${JC.esc(u.email || '')}<div class="small text-muted">${JC.esc(u.phone || '')}</div></td>
+        <td>${JC.esc(u.name || '—')}</td>
+        <td>${JC.esc(JC.label('role', u.role))}${u.is_verified ? '' : ' <span class="badge bg-light text-muted">не подтверждён</span>'}</td>
+        <td class="small">${JC.date(u.created_at)}</td>
+        <td>${u.is_blocked ? `<span class="badge bg-danger">Заблокирован</span><div class="small text-muted">${JC.esc(u.blocked_reason || '')}</div>` : '<span class="badge bg-success">Активен</span>'}</td>
+        <td class="text-end">${u.role === 'admin' ? '' : u.is_blocked
+          ? '<button class="btn btn-sm btn-outline-success" data-act="unblock">Разблокировать</button>'
+          : '<button class="btn btn-sm btn-outline-danger" data-act="block">Заблокировать</button>'}</td>
+      </tr>`).join('');
+  }
+
+  document.getElementById('rows').onclick = async (e) => {
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    const id = btn.closest('tr').dataset.id;
+    try {
+      if (btn.dataset.act === 'block') {
+        const reason = prompt('Причина блокировки:');
+        if (!reason) return;
+        await JC.api('POST', `/api/admin/users/${id}/block`, { reason });
+      } else await JC.api('POST', `/api/admin/users/${id}/unblock`);
+      await load();
+    } catch (err) { JC.alert(alertBox, err.message); }
+  };
+
+  form.onsubmit = (e) => { e.preventDefault(); load(); };
+
+  (async () => {
+    await JC.page('admin-users', ['admin']);
+    form.role.innerHTML = JC.options((await JC.enums()).role, '', 'Все роли');
+    await load();
+  })();
+</script>
+</body>
+</html>

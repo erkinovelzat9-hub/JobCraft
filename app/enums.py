@@ -67,6 +67,12 @@ class Currency(StrEnum):
     EUR = "EUR"
 
 
+class CodePurpose(StrEnum):
+    VERIFY = "verify"                # подтверждение e-mail / телефона при регистрации
+    RESET_PASSWORD = "reset_password"
+    LOGIN = "login"                  # вход по одноразовому коду
+
+
 class ContactsVisibility(StrEnum):
     ALL_EMPLOYERS = "all_employers"  # Видны всем работодателям
     ON_RESPONSE = "on_response"      # Только работодателям, на чьи вакансии был отклик

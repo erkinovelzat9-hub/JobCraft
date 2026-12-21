@@ -77,3 +77,22 @@ class ChangePasswordIn(BaseModel):
     @classmethod
     def _password(cls, v: str) -> str:
         return check_password(v)
+
+
+class SendCodeIn(BaseModel):
+    login: str = Field(min_length=3, max_length=255, description="E-mail или номер телефона")
+    purpose: Literal["verify", "login", "reset_password"]
+
+
+class CodeLoginIn(BaseModel):
+    login: str = Field(min_length=3, max_length=255)
+    code: str = Field(min_length=4, max_length=10)
+
+
+class ResetPasswordIn(CodeLoginIn):
+    new_password: str = Field(max_length=200)
+
+    @field_validator("new_password")
+    @classmethod
+    def _password(cls, v: str) -> str:
+        return check_password(v)

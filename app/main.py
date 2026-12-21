@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
@@ -9,6 +11,9 @@ from app.files import ensure_media_dir
 from app.routers import admin, directories, favorites, profiles, responses, resumes, search, vacancies
 from app.routers import auth as auth_router
 from app.security import auth
+
+logging.basicConfig(format="%(asctime)s %(levelname)s [%(name)s] %(message)s")
+logging.getLogger("jobcraft").setLevel(logging.INFO)
 
 app = FastAPI(title="JobCraft", description="Веб-платформа поиска работы и подбора персонала", version="0.1.0")
 auth.handle_errors(app)
@@ -69,6 +74,9 @@ PAGES = {
     "/my/responses": "my-responses.html",
     "/employer/responses": "employer-responses.html",
     "/favorites": "favorites.html",
+    "/admin": "admin.html",
+    "/admin/users": "admin-users.html",
+    "/admin/directories": "admin-directories.html",
 }
 
 
