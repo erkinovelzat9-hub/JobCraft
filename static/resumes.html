@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Поиск резюме — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <form id="search-form" class="d-flex gap-2 mb-3">
+    <input id="q" class="form-control form-control-lg" placeholder="Должность, навык или ключевое слово" maxlength="200">
+    <button class="btn btn-primary btn-lg px-4">Найти</button>
+  </form>
+  <div class="row g-4">
+    <div class="col-lg-3" id="filters-box"></div>
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h4 class="m-0">Резюме <small class="text-muted fs-6" id="total"></small></h4>
+        <select id="sort" class="form-select form-select-sm w-auto">
+          <option value="date">Сначала новые</option>
+          <option value="salary_desc">По убыванию зарплаты</option>
+          <option value="salary_asc">По возрастанию зарплаты</option>
+        </select>
+      </div>
+      <div id="results"></div>
+      <nav id="pager" class="mt-3"></nav>
+    </div>
+  </div>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/search.js"></script>
+<script>
+  (async () => {
+    const user = await JC.page('resumes', ['employer', 'admin']);
+    await Search.init({
+      endpoint: '/api/resumes',
+      withIndustry: true,
+      emptyText: 'Подходящих резюме не найдено.',
+      renderItem: r => `
+        <div class="card shadow-sm mb-3"><div class="card-body d-flex gap-3">
+          ${r.job_seeker.photo_url ? `<img src="${JC.esc(r.job_seeker.photo_url)}" class="logo-sm" style="border-radius:50%" alt="">` : ''}
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between gap-2">
+              <h5 class="mb-1"><a href="/resume?id=${r.id}" class="text-decoration-none">${JC.esc(r.desired_position)}</a></h5>
+              ${user.role === 'employer' ? Search.favButton('resumes', r.id, r.is_favorite) : ''}
+            </div>
+            <div class="salary">${r.desired_salary ? JC.money(r.desired_salary) + ' ' + JC.esc(r.currency) : 'Зарплата не указана'}</div>
+            <div class="small">${JC.esc(JC.personName(r.job_seeker))}${r.city ? ' · ' + JC.esc(r.city.name) : ''}</div>
+            <div class="small text-muted mt-1">${[JC.label('experience', r.experience_level), JC.label('schedule', r.schedule), JC.label('employment_type', r.employment_type)].filter(Boolean).map(JC.esc).join(' · ')}</div>
+            <div class="mt-2">${JC.skillsHtml(r.skills)}</div>
+            <div class="small text-muted">Обновлено ${JC.date(r.updated_at)}</div>
+          </div>
+        </div></div>`,
+    });
+  })();
+</script>
+</body>
+</html>

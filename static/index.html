@@ -1,135 +1,254 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JobCraft - Вход и Регистрация</title>
-    <!-- Подключаем Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobCraft — вход и регистрация</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
 </head>
-<body class="bg-light d-flex align-items-center py-5" style="min-height: 100vh;">
+<body class="d-flex align-items-center py-5" style="min-height: 100vh;">
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-sm-10 col-md-7 col-lg-5">
+      <div class="text-center mb-4">
+        <h1 class="fw-bold">JobCraft</h1>
+        <p class="text-muted">Платформа поиска работы и подбора персонала</p>
+      </div>
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h3 class="text-center mb-4" id="form-title">Вход</h3>
+          <div id="alert-box" class="alert d-none" role="alert"></div>
 
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-5">
-                <div class="card shadow-sm">
-                    <div class="card-body p-4">
-                        <h3 class="text-center mb-4" id="form-title">Вход в JobCraft</h3>
-
-                        <!-- Ошибки / Успех -->
-                        <div id="alert-box" class="alert d-none" role="alert"></div>
-
-                        <!-- Форма (общая для входа и регистрации) -->
-                        <form id="auth-form">
-                            <div class="mb-3">
-                                <label for="email" class="form-label">Email адрес</label>
-                                <input type="email" class="form-control" id="email" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="password" class="form-label">Пароль</label>
-                                <input type="password" class="form-control" id="password" required>
-                            </div>
-                            
-                            <!-- Доп. поле только для регистрации -->
-                            <div class="mb-3 d-none" id="role-container">
-                                <label for="role" class="form-label">Роль</label>
-                                <select class="form-select" id="role">
-                                    <option value="job_seeker">Соискатель</option>
-                                    <option value="employer">Работодатель</option>
-                                </select>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary w-100 mb-3" id="submit-btn">Войти</button>
-                        </form>
-
-                        <!-- Переключение между Входом и Регистрацией -->
-                        <div class="text-center">
-                            <button class="btn btn-link p-0 text-decoration-none" id="toggle-mode">
-                                Нет аккаунта? Зарегистрироваться
-                            </button>
-                        </div>
-                    </div>
-                </div>
+          <!-- Вход по паролю -->
+          <form id="login-form" data-mode="login">
+            <div class="mb-3">
+              <label for="login" class="form-label">E-mail или телефон</label>
+              <input class="form-control" id="login" autocomplete="username" required>
             </div>
+            <div class="mb-3">
+              <label for="login-password" class="form-label">Пароль</label>
+              <input type="password" class="form-control" id="login-password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mb-2">Войти</button>
+            <div class="d-flex justify-content-between small">
+              <a href="#" data-go="code">Войти по коду из SMS</a>
+              <a href="#" data-go="forgot">Забыли пароль?</a>
+            </div>
+          </form>
+
+          <!-- Регистрация -->
+          <form id="register-form" data-mode="register" class="d-none">
+            <div class="mb-3">
+              <label class="form-label d-block">Я регистрируюсь как</label>
+              <div class="btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="role" id="role-seeker" value="job_seeker" checked>
+                <label class="btn btn-outline-primary" for="role-seeker">Соискатель</label>
+                <input type="radio" class="btn-check" name="role" id="role-employer" value="employer">
+                <label class="btn btn-outline-primary" for="role-employer">Работодатель</label>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label d-block">Способ входа</label>
+              <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="channel" id="ch-email" value="email" checked>
+                <label class="btn btn-outline-secondary" for="ch-email">E-mail</label>
+                <input type="radio" class="btn-check" name="channel" id="ch-phone" value="phone">
+                <label class="btn btn-outline-secondary" for="ch-phone">Телефон</label>
+              </div>
+            </div>
+            <div class="mb-3" id="email-box">
+              <label for="reg-email" class="form-label">E-mail</label>
+              <input type="email" class="form-control" id="reg-email" maxlength="255" autocomplete="email">
+            </div>
+            <div class="mb-3 d-none" id="phone-box">
+              <label for="reg-phone" class="form-label">Телефон</label>
+              <input type="tel" class="form-control" id="reg-phone" placeholder="+7 701 123 45 67" autocomplete="tel">
+            </div>
+            <div class="mb-3">
+              <label for="reg-password" class="form-label">Пароль</label>
+              <input type="password" class="form-control" id="reg-password" autocomplete="new-password" required>
+              <div class="form-text">Не короче 8 символов, хотя бы одна буква и одна цифра.</div>
+            </div>
+            <div class="mb-3">
+              <label for="reg-password2" class="form-label">Повторите пароль</label>
+              <input type="password" class="form-control" id="reg-password2" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
+          </form>
+
+          <!-- Ввод одноразового кода: подтверждение регистрации / вход по коду -->
+          <form id="code-form" data-mode="code" class="d-none">
+            <div class="mb-3" id="code-login-box">
+              <label for="code-login" class="form-label">E-mail или телефон</label>
+              <input class="form-control" id="code-login" autocomplete="username" required>
+            </div>
+            <button type="button" class="btn btn-outline-primary w-100 mb-3" id="send-code-btn">Получить код</button>
+            <div class="mb-3">
+              <label for="code" class="form-label">Код из сообщения</label>
+              <input class="form-control form-control-lg text-center" id="code" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mb-2" id="code-submit">Войти</button>
+          </form>
+
+          <!-- Восстановление пароля -->
+          <form id="reset-form" data-mode="forgot" class="d-none">
+            <div class="mb-3">
+              <label for="reset-login" class="form-label">E-mail или телефон</label>
+              <input class="form-control" id="reset-login" autocomplete="username" required>
+            </div>
+            <button type="button" class="btn btn-outline-primary w-100 mb-3" id="reset-send">Получить код</button>
+            <div class="mb-3">
+              <label for="reset-code" class="form-label">Код из сообщения</label>
+              <input class="form-control text-center" id="reset-code" inputmode="numeric" maxlength="6" required>
+            </div>
+            <div class="mb-3">
+              <label for="reset-password" class="form-label">Новый пароль</label>
+              <input type="password" class="form-control" id="reset-password" autocomplete="new-password" required>
+              <div class="form-text">Не короче 8 символов, хотя бы одна буква и одна цифра.</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Сохранить новый пароль</button>
+          </form>
+
+          <div class="text-center mt-3">
+            <button class="btn btn-link p-0 text-decoration-none" id="toggle-mode">Нет аккаунта? Зарегистрироваться</button>
+          </div>
+          <div class="text-center mt-2 small"><a href="/vacancies" class="text-muted">Смотреть вакансии без входа →</a></div>
         </div>
+      </div>
     </div>
+  </div>
+</div>
 
-    <!-- JavaScript логика -->
-    <script>
-        const formTitle = document.getElementById('form-title');
-        const authForm = document.getElementById('auth-form');
-        const submitBtn = document.getElementById('submit-btn');
-        const toggleModeBtn = document.getElementById('toggle-mode');
-        const roleContainer = document.getElementById('role-container');
-        const alertBox = document.getElementById('alert-box');
+<script src="/static/js/app.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const alertBox = $('alert-box');
+  const forms = [...document.querySelectorAll('form[data-mode]')];
+  // Режим формы кода: 'verify' — подтверждение регистрации, 'login' — вход по коду
+  let codePurpose = 'login';
+  let mode = 'login';
 
-        let isRegisterMode = false;
+  const TITLES = { login: 'Вход', register: 'Регистрация', code: 'Вход по коду', verify: 'Подтверждение', forgot: 'Восстановление пароля' };
 
-        // Переключение режимов Вход / Регистрация
-        toggleModeBtn.addEventListener('click', () => {
-            isRegisterMode = !isRegisterMode;
-            if (isRegisterMode) {
-                formTitle.textContent = 'Регистрация в JobCraft';
-                submitBtn.textContent = 'Зарегистрироваться';
-                toggleModeBtn.textContent = 'Уже есть аккаунт? Войти';
-                roleContainer.classList.remove('d-none');
-            } else {
-                formTitle.textContent = 'Вход в JobCraft';
-                submitBtn.textContent = 'Войти';
-                toggleModeBtn.textContent = 'Нет аккаунта? Зарегистрироваться';
-                roleContainer.classList.add('d-none');
-            }
-            alertBox.classList.add('d-none');
-        });
+  function show(newMode, message, kind = 'success') {
+    mode = newMode;
+    const formMode = newMode === 'verify' ? 'code' : newMode;
+    forms.forEach(f => f.classList.toggle('d-none', f.dataset.mode !== formMode));
+    $('form-title').textContent = TITLES[newMode];
+    $('toggle-mode').textContent = newMode === 'login' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти';
+    if (formMode === 'code') {
+      codePurpose = newMode === 'verify' ? 'verify' : 'login';
+      $('code-submit').textContent = newMode === 'verify' ? 'Подтвердить' : 'Войти';
+      $('send-code-btn').textContent = newMode === 'verify' ? 'Отправить код ещё раз' : 'Получить код';
+    }
+    if (message) JC.alert(alertBox, message, kind); else alertBox.classList.add('d-none');
+  }
 
-        // Обработка отправки формы
-        authForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            alertBox.classList.add('d-none');
+  function goNext() {
+    const next = JC.qs('next');
+    location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+  }
 
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            
-            let url = '/login';
-            let data = { email, password };
+  $('toggle-mode').onclick = () => show(mode === 'login' ? 'register' : 'login');
+  document.querySelectorAll('[data-go]').forEach(a => a.onclick = (e) => {
+    e.preventDefault();
+    const login = $('login').value.trim();
+    if (a.dataset.go === 'code') { $('code-login').value = login; show('code'); }
+    else { $('reset-login').value = login; show('forgot'); }
+  });
 
-            if (isRegisterMode) {
-                url = '/register';
-                data.role = document.getElementById('role').value;
-            }
+  document.querySelectorAll('input[name=channel]').forEach(r => r.onchange = () => {
+    const phone = $('ch-phone').checked;
+    $('email-box').classList.toggle('d-none', phone);
+    $('phone-box').classList.toggle('d-none', !phone);
+  });
 
-            try {
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
+  // ---- Вход по паролю
+  $('login-form').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await JC.api('POST', '/api/auth/login', { login: $('login').value.trim(), password: $('login-password').value }, { allow401: true });
+      goNext();
+    } catch (err) {
+      if (err.code === 'not_verified') {
+        $('code-login').value = $('login').value.trim();
+        show('verify', err.message + '. Нажмите «Отправить код ещё раз», если код не пришёл.', 'warning');
+      } else JC.alert(alertBox, err.message);
+    }
+  };
 
-                const result = await response.json();
+  // ---- Регистрация
+  $('register-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const password = $('reg-password').value;
+    if (password !== $('reg-password2').value) return JC.alert(alertBox, 'Пароли не совпадают');
+    const byPhone = $('ch-phone').checked;
+    const data = { password, role: $('register-form').querySelector('input[name=role]:checked').value };
+    if (byPhone) data.phone = $('reg-phone').value.trim(); else data.email = $('reg-email').value.trim();
+    try {
+      const result = await JC.api('POST', '/api/auth/register', data);
+      const login = data.email || data.phone;
+      $('login').value = login; $('code-login').value = login;
+      if (result.verification_required) show('verify', result.message + '. Введите его ниже.');
+      else show('login', 'Регистрация прошла успешно. Теперь войдите в систему.');
+    } catch (err) { JC.alert(alertBox, err.message); }
+  };
 
-                if (!response.ok) {
-                    throw new Error(result.detail || 'Произошла ошибка');
-                }
+  // ---- Одноразовый код
+  $('send-code-btn').onclick = async () => {
+    const login = $('code-login').value.trim();
+    if (!login) return JC.alert(alertBox, 'Укажите e-mail или телефон');
+    try {
+      await JC.api('POST', '/api/auth/send-code', { login, purpose: codePurpose });
+      JC.alert(alertBox, 'Код отправлен. Проверьте ' + (login.includes('@') ? 'почту' : 'SMS') + '.', 'success');
+      $('code').focus();
+    } catch (err) { JC.alert(alertBox, err.message); }
+  };
 
-                if (isRegisterMode) {
-                    // После успешной регистрации переключаем на вход
-                    showAlert('Регистрация успешна! Теперь войдите в систему.', 'alert-success');
-                    toggleModeBtn.click();
-                } else {
-                    // После успешного входа перенаправляем на защищенную страницу
-                    window.location.href = '/dashboard';
-                }
+  $('code-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const url = codePurpose === 'verify' ? '/api/auth/verify' : '/api/auth/login/code';
+    try {
+      await JC.api('POST', url, { login: $('code-login').value.trim(), code: $('code').value.trim() }, { allow401: true });
+      goNext();
+    } catch (err) { JC.alert(alertBox, err.message); }
+  };
 
-            } catch (err) {
-                showAlert(err.message, 'alert-danger');
-            }
-        });
+  // ---- Восстановление пароля
+  $('reset-send').onclick = async () => {
+    const login = $('reset-login').value.trim();
+    if (!login) return JC.alert(alertBox, 'Укажите e-mail или телефон');
+    try {
+      await JC.api('POST', '/api/auth/send-code', { login, purpose: 'reset_password' });
+      JC.alert(alertBox, 'Если такой пользователь есть, мы отправили ему код.', 'success');
+    } catch (err) { JC.alert(alertBox, err.message); }
+  };
 
-        function showAlert(message, className) {
-            alertBox.className = `alert ${className}`;
-            alertBox.textContent = message;
-            alertBox.classList.remove('d-none');
-        }
-    </script>
+  $('reset-form').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await JC.api('POST', '/api/auth/password/reset', {
+        login: $('reset-login').value.trim(), code: $('reset-code').value.trim(), new_password: $('reset-password').value,
+      });
+      $('login').value = $('reset-login').value.trim();
+      show('login', 'Пароль изменён. Войдите с новым паролем.');
+    } catch (err) { JC.alert(alertBox, err.message); }
+  };
+
+  // ---- Ссылки из писем: /?verify=1&login=...&code=... и /?reset=1&login=...&code=...
+  (async () => {
+    const login = JC.qs('login'), code = JC.qs('code');
+    if (JC.qs('verify') && login && code) {
+      $('code-login').value = login; $('code').value = code;
+      show('verify');
+      try { await JC.api('POST', '/api/auth/verify', { login, code }, { allow401: true }); goNext(); }
+      catch (err) { JC.alert(alertBox, err.message + '. Запросите новый код.'); }
+    } else if (JC.qs('reset') && login) {
+      $('reset-login').value = login; $('reset-code').value = code || '';
+      show('forgot', 'Придумайте новый пароль.', 'info');
+    }
+  })();
+</script>
 </body>
 </html>

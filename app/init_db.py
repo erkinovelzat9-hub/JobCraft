@@ -1,11 +1,13 @@
-from app.database import engine, Base
-from app import models
+"""Подготовка БД при старте контейнера: миграции Alembic + справочники."""
+from app.cli import migrate, seed
 
-def init_db():
-    print(f"Подключаемся к базе данных: {engine.url.database}")
-    print("Создаем таблицы в базе данных JobCraft...")
-    Base.metadata.create_all(bind=engine)
-    print("Таблицы успешно созданы!")
+
+def init_db() -> None:
+    print("Применяем миграции Alembic...")
+    migrate()
+    seed()
+    print("База данных готова.")
+
 
 if __name__ == "__main__":
     init_db()

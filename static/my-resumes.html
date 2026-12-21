@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои резюме — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h2 class="m-0">Мои резюме</h2>
+    <a href="/my/resumes/edit" class="btn btn-primary">+ Создать резюме</a>
+  </div>
+  <div id="alert" class="alert d-none"></div>
+  <div id="list"></div>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+  const alertBox = document.getElementById('alert');
+  const ACTIONS = {
+    submit: ['На модерацию', 'btn-success', ['draft', 'rejected']],
+    hide: ['Скрыть', 'btn-outline-secondary', ['published']],
+    show: ['Показать', 'btn-outline-success', ['hidden']],
+    archive: ['В архив', 'btn-outline-dark', ['draft', 'moderation', 'published', 'rejected', 'hidden']],
+    restore: ['Восстановить', 'btn-outline-primary', ['archived']],
+  };
+
+  async function load() {
+    const items = await JC.api('GET', '/api/my/resumes');
+    const list = document.getElementById('list');
+    if (!items.length) {
+      list.innerHTML = '<div class="text-center text-muted py-5">У вас пока нет резюме. Создайте первое!</div>';
+      return;
+    }
+    list.innerHTML = items.map(r => `
+      <div class="card shadow-sm mb-3"><div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <div>
+            <h5 class="mb-1"><a href="/resume?id=${r.id}" class="text-decoration-none">${JC.esc(r.desired_position)}</a></h5>
+            <div class="salary">${r.desired_salary ? JC.money(r.desired_salary) + ' ' + JC.esc(r.currency) : 'Зарплата не указана'}</div>
+            <div class="text-muted small">${JC.esc(r.city ? r.city.name : '')} · обновлено ${JC.date(r.updated_at)}</div>
+          </div>
+          <div>${JC.badge('resume_status', r.status)}</div>
+        </div>
+        ${r.status === 'rejected' && r.rejection_reason ? `<div class="alert alert-danger py-2 mt-2 mb-0 small"><b>Причина отклонения:</b> ${JC.esc(r.rejection_reason)}</div>` : ''}
+        <div class="mt-3 d-flex flex-wrap gap-2">
+          ${r.status !== 'archived' ? `<a class="btn btn-sm btn-outline-primary" href="/my/resumes/edit?id=${r.id}">Редактировать</a>` : ''}
+          ${Object.entries(ACTIONS).filter(([, a]) => a[2].includes(r.status))
+            .map(([act, a]) => `<button class="btn btn-sm ${a[1]}" data-id="${r.id}" data-act="${act}">${a[0]}</button>`).join('')}
+          <button class="btn btn-sm btn-outline-danger ms-auto" data-id="${r.id}" data-act="delete">Удалить</button>
+        </div>
+      </div></div>`).join('');
+  }
+
+  document.getElementById('list').onclick = async (e) => {
+    const btn = e.target.closest('button[data-act]'); if (!btn) return;
+    const { id, act } = btn.dataset;
+    try {
+      if (act === 'delete') {
+        if (!confirm('Удалить резюме безвозвратно?')) return;
+        await JC.api('DELETE', `/api/my/resumes/${id}`);
+      } else {
+        await JC.api('POST', `/api/my/resumes/${id}/${act}`);
+      }
+      await load();
+    } catch (err) { JC.alert(alertBox, err.message); }
+  };
+
+  (async () => { await JC.page('my-resumes', ['job_seeker']); await load(); })();
+</script>
+</body>
+</html>
