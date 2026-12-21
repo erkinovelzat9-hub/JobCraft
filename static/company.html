@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Компания — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <div id="alert" class="alert d-none"></div>
+  <div id="content"></div>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+  (async () => {
+    await JC.page('company', null);
+    try {
+      const { company: c, vacancies } = await JC.api('GET', `/api/companies/${encodeURIComponent(JC.qs('id'))}`, undefined, { allow401: true });
+      document.title = c.company_name + ' — JobCraft';
+      const list = vacancies.map(v => `
+        <a href="/vacancy?id=${v.id}" class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between flex-wrap"><span class="fw-semibold">${JC.esc(v.title)}</span>
+          <span class="salary">${JC.esc(JC.salary(v.salary_min, v.salary_max, v.currency))}</span></div>
+          <div class="small text-muted">${JC.esc(v.city ? v.city.name : '')}</div>
+        </a>`).join('') || '<div class="text-muted">Открытых вакансий нет</div>';
+      document.getElementById('content').innerHTML = `
+        <div class="card shadow-sm mb-4"><div class="card-body p-4 d-flex gap-4 flex-wrap">
+          ${c.logo_url ? `<img src="${JC.esc(c.logo_url)}" class="logo" alt="">` : ''}
+          <div class="flex-grow-1">
+            <h2>${JC.esc(c.company_name || 'Компания')}</h2>
+            <div class="text-muted small mb-2">${[c.city && c.city.name, c.industry && c.industry.name].filter(Boolean).map(JC.esc).join(' · ')}</div>
+            ${c.website ? `<a href="${JC.esc(c.website)}" target="_blank" rel="noopener nofollow">${JC.esc(c.website)}</a>` : ''}
+            ${c.description ? `<p class="pre-line mt-3 mb-0">${JC.esc(c.description)}</p>` : ''}
+          </div>
+        </div></div>
+        <h4 class="mb-3">Вакансии компании</h4>
+        <div class="list-group">${list}</div>`;
+    } catch (err) { JC.alert(document.getElementById('alert'), err.message); }
+  })();
+</script>
+</body>
+</html>

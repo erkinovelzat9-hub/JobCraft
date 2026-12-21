@@ -3,7 +3,7 @@ from datetime import timedelta
 
 import bcrypt
 from authx import AuthX, AuthXConfig, TokenPayload
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app import config
@@ -33,7 +33,7 @@ def password_problems(password: str) -> list[str]:
 
 
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=config.BCRYPT_ROUNDS)).decode("ascii")
 
 
 def verify_password(password: str, password_hash: str) -> bool:
@@ -70,6 +70,18 @@ def get_current_user(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Пользователь не найден")
     if user.is_blocked:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Аккаунт заблокирован")
+    return user
+
+
+async def get_optional_user(request: Request, db: Session = Depends(get_db)) -> User | None:
+    """Текущий пользователь или None для гостя (для публичных страниц)."""
+    try:
+        payload = await auth.access_token_required(request)
+        user = db.get(User, int(payload.sub))
+    except Exception:
+        return None
+    if user is None or user.is_blocked:
+        return None
     return user
 
 

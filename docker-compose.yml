@@ -28,6 +28,9 @@ services:
       POSTGRES_PORT: 5432
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
       JWT_COOKIE_SECURE: ${JWT_COOKIE_SECURE:-false}
+      MEDIA_DIR: /app/media
+    volumes:
+      - media_data:/app/media
     ports:
       - "8000:8000"
     depends_on:
@@ -36,3 +39,4 @@ services:
 
 volumes:
   postgres_data:
+  media_data:

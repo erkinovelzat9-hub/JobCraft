@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профиль — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <h2 class="mb-4" id="page-title">Профиль</h2>
+  <div id="alert" class="alert d-none"></div>
+
+  <!-- Соискатель -->
+  <div class="card shadow-sm mb-4 d-none" id="seeker-card"><div class="card-body p-4">
+    <div class="row g-4">
+      <div class="col-md-3 text-center">
+        <img id="photo" class="avatar mb-2" alt="Фото">
+        <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm mb-2">
+        <button class="btn btn-sm btn-outline-danger" id="photo-del">Удалить фото</button>
+        <div class="form-text">JPEG, PNG или WebP, до 5 МБ</div>
+      </div>
+      <form class="col-md-9" id="seeker-form">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">Фамилия *</label><input name="last_name" class="form-control" maxlength="100" required></div>
+          <div class="col-md-4"><label class="form-label">Имя *</label><input name="first_name" class="form-control" maxlength="100" required></div>
+          <div class="col-md-4"><label class="form-label">Отчество</label><input name="middle_name" class="form-control" maxlength="100"></div>
+          <div class="col-md-4"><label class="form-label">Дата рождения</label><input name="birth_date" type="date" class="form-control"></div>
+          <div class="col-md-4"><label class="form-label">Город</label><select name="city_id" class="form-select"></select></div>
+          <div class="col-md-4"></div>
+          <div class="col-md-4"><label class="form-label">Контактный e-mail</label><input name="contact_email" type="email" class="form-control"></div>
+          <div class="col-md-4"><label class="form-label">Контактный телефон</label><input name="contact_phone" class="form-control" placeholder="+7 701 123 45 67"></div>
+          <div class="col-md-4"><label class="form-label">Кому видны контакты</label><select name="contacts_visibility" class="form-select"></select></div>
+        </div>
+        <button class="btn btn-primary mt-4">Сохранить</button>
+      </form>
+    </div>
+  </div></div>
+
+  <!-- Работодатель -->
+  <div class="card shadow-sm mb-4 d-none" id="employer-card"><div class="card-body p-4">
+    <div class="row g-4">
+      <div class="col-md-3 text-center">
+        <img id="logo" class="logo mb-2" alt="Логотип">
+        <input type="file" id="logo-file" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm mb-2">
+        <button class="btn btn-sm btn-outline-danger" id="logo-del">Удалить логотип</button>
+        <div class="form-text">JPEG, PNG или WebP, до 5 МБ</div>
+        <a id="public-link" class="d-block mt-3 small" href="#">Публичная страница компании</a>
+      </div>
+      <form class="col-md-9" id="employer-form">
+        <div class="row g-3">
+          <div class="col-md-8"><label class="form-label">Название компании *</label><input name="company_name" class="form-control" maxlength="150" required></div>
+          <div class="col-md-4"><label class="form-label">Сайт</label><input name="website" class="form-control" placeholder="example.com"></div>
+          <div class="col-md-6"><label class="form-label">Город</label><select name="city_id" class="form-select"></select></div>
+          <div class="col-md-6"><label class="form-label">Отрасль</label><select name="industry_id" class="form-select"></select></div>
+          <div class="col-12"><label class="form-label">Описание</label><textarea name="description" rows="6" class="form-control" maxlength="10000"></textarea></div>
+        </div>
+        <button class="btn btn-primary mt-4">Сохранить</button>
+      </form>
+    </div>
+  </div></div>
+
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h5 class="mb-3">Смена пароля</h5>
+    <form id="password-form" class="row g-3">
+      <div class="col-md-4"><input type="password" name="old_password" class="form-control" placeholder="Текущий пароль" required></div>
+      <div class="col-md-4"><input type="password" name="new_password" class="form-control" placeholder="Новый пароль" required></div>
+      <div class="col-md-4"><button class="btn btn-outline-primary w-100">Изменить пароль</button></div>
+    </form>
+  </div></div>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+  const alertBox = document.getElementById('alert');
+  const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#e9ecef"/><text x="48" y="56" font-size="14" text-anchor="middle" fill="#6c757d">нет фото</text></svg>');
+
+  function fill(form, data) {
+    for (const el of form.elements) {
+      if (!el.name || !(el.name in data)) continue;
+      el.value = data[el.name] ?? '';
+    }
+  }
+
+  async function upload(url, input) {
+    if (!input.files.length) return null;
+    const fd = new FormData(); fd.append('file', input.files[0]);
+    try { const r = await JC.api('POST', url, fd); JC.alert(alertBox, 'Файл загружен', 'success'); return r; }
+    catch (e) { JC.alert(alertBox, e.message); return null; }
+    finally { input.value = ''; }
+  }
+
+  async function initSeeker(p) {
+    const card = document.getElementById('seeker-card'); card.classList.remove('d-none');
+    document.getElementById('page-title').textContent = 'Мой профиль';
+    const form = document.getElementById('seeker-form');
+    form.city_id.innerHTML = await JC.dirOptions('cities', p.city && p.city.id);
+    form.contacts_visibility.innerHTML = JC.options((await JC.enums()).contacts_visibility, p.contacts_visibility);
+    fill(form, p);
+    form.city_id.value = p.city ? p.city.id : '';
+    const photo = document.getElementById('photo');
+    photo.src = p.photo_url || PLACEHOLDER;
+    document.getElementById('photo-file').onchange = async (e) => {
+      const r = await upload('/api/profile/job-seeker/photo', e.target); if (r) photo.src = r.photo_url;
+    };
+    document.getElementById('photo-del').onclick = async () => {
+      await JC.api('DELETE', '/api/profile/job-seeker/photo'); photo.src = PLACEHOLDER;
+    };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const data = JC.formData(form);
+      data.city_id = data.city_id ? Number(data.city_id) : null;
+      try { await JC.api('PUT', '/api/profile/job-seeker', data); JC.alert(alertBox, 'Профиль сохранён', 'success'); }
+      catch (err) { JC.alert(alertBox, err.message); }
+    };
+  }
+
+  async function initEmployer(p) {
+    const card = document.getElementById('employer-card'); card.classList.remove('d-none');
+    document.getElementById('page-title').textContent = 'Профиль компании';
+    const form = document.getElementById('employer-form');
+    form.city_id.innerHTML = await JC.dirOptions('cities', p.city && p.city.id);
+    form.industry_id.innerHTML = await JC.dirOptions('industries', p.industry && p.industry.id);
+    fill(form, p);
+    form.city_id.value = p.city ? p.city.id : '';
+    form.industry_id.value = p.industry ? p.industry.id : '';
+    document.getElementById('public-link').href = '/company?id=' + p.id;
+    const logo = document.getElementById('logo');
+    logo.src = p.logo_url || PLACEHOLDER;
+    document.getElementById('logo-file').onchange = async (e) => {
+      const r = await upload('/api/profile/employer/logo', e.target); if (r) logo.src = r.logo_url;
+    };
+    document.getElementById('logo-del').onclick = async () => {
+      await JC.api('DELETE', '/api/profile/employer/logo'); logo.src = PLACEHOLDER;
+    };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const data = JC.formData(form);
+      data.city_id = data.city_id ? Number(data.city_id) : null;
+      data.industry_id = data.industry_id ? Number(data.industry_id) : null;
+      try { await JC.api('PUT', '/api/profile/employer', data); JC.alert(alertBox, 'Профиль компании сохранён', 'success'); }
+      catch (err) { JC.alert(alertBox, err.message); }
+    };
+  }
+
+  document.getElementById('password-form').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await JC.api('POST', '/api/auth/change-password', JC.formData(e.target));
+      e.target.reset(); JC.alert(alertBox, 'Пароль изменён', 'success');
+    } catch (err) { JC.alert(alertBox, err.message); }
+  };
+
+  (async () => {
+    await JC.page('profile');
+    const profile = await JC.api('GET', '/api/profile');
+    if (profile.job_seeker) await initSeeker(profile.job_seeker);
+    if (profile.employer) await initEmployer(profile.employer);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вакансия — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <h2 class="mb-4" id="title">Новая вакансия</h2>
+  <div id="alert" class="alert d-none"></div>
+  <form id="form" class="card shadow-sm"><div class="card-body p-4">
+    <div class="row g-3">
+      <div class="col-md-8"><label class="form-label">Название вакансии *</label><input name="title" class="form-control" maxlength="150" required></div>
+      <div class="col-md-4"><label class="form-label">Город</label><select name="city_id" class="form-select"></select></div>
+      <div class="col-md-3"><label class="form-label">Зарплата от</label><input name="salary_min" type="number" min="0" step="1000" class="form-control"></div>
+      <div class="col-md-3"><label class="form-label">Зарплата до</label><input name="salary_max" type="number" min="0" step="1000" class="form-control"></div>
+      <div class="col-md-2"><label class="form-label">Валюта</label><select name="currency" class="form-select"></select></div>
+      <div class="col-md-4"><label class="form-label">Отрасль</label><select name="industry_id" class="form-select"></select></div>
+      <div class="col-md-4"><label class="form-label">График</label><select name="schedule" class="form-select"></select></div>
+      <div class="col-md-4"><label class="form-label">Тип занятости</label><select name="employment_type" class="form-select"></select></div>
+      <div class="col-md-4"><label class="form-label">Требуемый опыт</label><select name="required_experience" class="form-select"></select></div>
+      <div class="col-12">
+        <label class="form-label">Ключевые навыки (через запятую)</label>
+        <input name="skills" class="form-control" list="skills-list" placeholder="Python, SQL">
+        <datalist id="skills-list"></datalist>
+      </div>
+      <div class="col-12"><label class="form-label">Описание *</label>
+        <textarea name="description" rows="10" class="form-control" minlength="10" maxlength="20000" required placeholder="Обязанности, требования, условия"></textarea></div>
+    </div>
+    <p class="small text-muted mt-3">Вакансия будет опубликована после проверки модератором. Любое изменение отправляет её на повторную модерацию.</p>
+    <button class="btn btn-primary">Сохранить и отправить на модерацию</button>
+    <a href="/my/vacancies" class="btn btn-link">Отмена</a>
+  </div></form>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+  const alertBox = document.getElementById('alert');
+  const form = document.getElementById('form');
+  const id = JC.qs('id');
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const d = JC.formData(form);
+    const num = v => (v ? Number(v) : null);
+    const data = {
+      ...d,
+      description: form.description.value,
+      salary_min: num(d.salary_min), salary_max: num(d.salary_max),
+      city_id: num(d.city_id), industry_id: num(d.industry_id),
+      skills: (d.skills || '').split(',').map(s => s.trim()).filter(Boolean),
+    };
+    try {
+      await JC.api(id ? 'PUT' : 'POST', id ? `/api/my/vacancies/${id}` : '/api/my/vacancies', data);
+      location.href = '/my/vacancies';
+    } catch (err) {
+      JC.alert(alertBox, err.message);
+      if (err.message.includes('профиль компании')) alertBox.innerHTML += ' <a href="/profile">Заполнить профиль</a>';
+    }
+  };
+
+  (async () => {
+    await JC.page('my-vacancies', ['employer']);
+    const en = await JC.enums();
+    form.currency.innerHTML = JC.options(en.currency, '', '—');
+    form.schedule.innerHTML = JC.options(en.schedule, '', 'Не выбрано');
+    form.employment_type.innerHTML = JC.options(en.employment_type, '', 'Не выбрано');
+    form.required_experience.innerHTML = JC.options(en.experience, '', 'Не важно');
+    form.city_id.innerHTML = await JC.dirOptions('cities');
+    form.industry_id.innerHTML = await JC.dirOptions('industries');
+    document.getElementById('skills-list').innerHTML = (await JC.dir('skills')).map(s => `<option value="${JC.esc(s.name)}">`).join('');
+    if (id) {
+      document.getElementById('title').textContent = 'Редактирование вакансии';
+      const v = await JC.api('GET', `/api/vacancies/${id}`);
+      for (const f of ['title', 'salary_min', 'salary_max', 'currency', 'schedule', 'employment_type', 'required_experience', 'description']) form[f].value = v[f] ?? '';
+      form.city_id.value = v.city ? v.city.id : '';
+      form.industry_id.value = v.industry ? v.industry.id : '';
+      form.skills.value = v.skills.join(', ');
+    }
+  })();
+</script>
+</body>
+</html>

@@ -12,7 +12,11 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+import tempfile
+
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-jobcraft-tests-only")
+os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="jobcraft-media-")
+os.environ["BCRYPT_ROUNDS"] = "4"
 
 from app import models  # noqa: E402,F401
 from app.database import Base, get_db  # noqa: E402
@@ -26,6 +30,8 @@ if TEST_DATABASE_URL.startswith("sqlite"):
     @event.listens_for(engine, "connect")
     def _fk_on(dbapi_conn, _):
         dbapi_conn.execute("PRAGMA foreign_keys=ON")
+        # Встроенный lower() в SQLite не понимает кириллицу — подменяем на Python-версию
+        dbapi_conn.create_function("lower", 1, lambda v: v.lower() if isinstance(v, str) else v, deterministic=True)
 else:
     engine = create_engine(TEST_DATABASE_URL)
 
@@ -87,3 +93,50 @@ def make_admin(db, client, email="admin@example.com") -> dict:
     create_user(db, email=email, phone=None, password="Secret123", role="admin", is_verified=True)
     db.commit()
     return login_headers(client, email)
+
+
+def seed_dirs(db):
+    from app.models import City, Industry, Skill
+
+    db.add_all([City(name="Алматы"), City(name="Астана"), Industry(name="IT"), Skill(name="Python")])
+    db.commit()
+
+
+def fill_employer(client, headers, name="ООО Ромашка"):
+    r = client.put("/api/profile/employer", headers=headers, json={"company_name": name, "website": "romashka.kz"})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+RESUME = {
+    "desired_position": "Python-разработчик",
+    "desired_salary": 500000,
+    "currency": "KZT",
+    "city_id": 1,
+    "schedule": "remote",
+    "employment_type": "full",
+    "experience_level": "1_3",
+    "about": "Люблю FastAPI",
+    "skills": ["python", "FastAPI", "Python"],
+    "experiences": [{"company": "Kaspi", "position": "Junior", "start_date": "2022-01-01", "end_date": "2024-01-01"}],
+    "educations": [{"institution": "КазНУ", "specialty": "Информатика", "graduation_year": 2021}],
+}
+
+VACANCY = {
+    "title": "Backend-разработчик",
+    "city_id": 1,
+    "industry_id": 1,
+    "salary_min": 400000,
+    "salary_max": 700000,
+    "currency": "KZT",
+    "schedule": "remote",
+    "employment_type": "full",
+    "required_experience": "1_3",
+    "description": "Разработка API на FastAPI и PostgreSQL",
+    "skills": ["Python", "PostgreSQL"],
+}
+
+
+def publish(client, admin_headers, kind, obj_id):
+    r = client.post(f"/api/admin/moderation/{kind}/{obj_id}/approve", headers=admin_headers)
+    assert r.status_code == 200, r.text

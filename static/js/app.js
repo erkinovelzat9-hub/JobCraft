@@ -108,7 +108,7 @@ const JC = (() => {
     ],
   };
   // Реализованные страницы; остальные пункты меню скрываются, пока страница не готова.
-  const READY_PAGES = ['/dashboard'];
+  const READY_PAGES = ['/dashboard', '/profile', '/my/resumes', '/my/vacancies'];
   function availablePages() { return READY_PAGES; }
 
   async function nav(active) {
@@ -152,7 +152,29 @@ const JC = (() => {
     return data;
   }
 
+  const dirCache = {};
+  async function dir(name) {
+    if (!dirCache[name]) dirCache[name] = await api('GET', '/api/directories/' + name);
+    return dirCache[name];
+  }
+  async function dirOptions(name, selected, emptyText = 'Не выбрано') {
+    const items = await dir(name);
+    return options(Object.fromEntries(items.map(i => [i.id, i.name])), selected ?? '', emptyText);
+  }
+
+  function skillsHtml(skills) { return (skills || []).map(s => `<span class="tag">${esc(s)}</span>`).join(''); }
+
+  function personName(p) { return [p.last_name, p.first_name, p.middle_name].filter(Boolean).join(' ') || 'Имя не указано'; }
+
+  // Шаблон страницы: подключает меню и проверяет вход/роль.
+  async function page(active, roles) {
+    await enums();
+    const user = roles === null ? await me() : await requireUser(roles);
+    await nav(active);
+    return user;
+  }
+
   function qs(name) { return new URLSearchParams(location.search).get(name); }
 
-  return { api, me, requireUser, enums, label, esc, salary, money, date, alert, badge, nav, availablePages, options, formData, qs };
+  return { api, me, requireUser, enums, label, esc, salary, money, date, alert, badge, nav, availablePages, options, formData, qs, dir, dirOptions, skillsHtml, personName, page };
 })();

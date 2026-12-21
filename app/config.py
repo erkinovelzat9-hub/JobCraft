@@ -24,3 +24,4 @@ JWT_ACCESS_TOKEN_MINUTES = int(os.getenv("JWT_ACCESS_TOKEN_MINUTES", "720"))
 STATIC_DIR = BASE_DIR / "static"
 MEDIA_DIR = Path(os.getenv("MEDIA_DIR", str(BASE_DIR / "media")))
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "5"))
+BCRYPT_ROUNDS = int(os.getenv("BCRYPT_ROUNDS", "12"))

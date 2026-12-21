@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вакансия — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <div id="alert" class="alert d-none"></div>
+  <div id="content"></div>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+  function render(v, user) {
+    const e = v.employer;
+    const facts = [
+      ['Город', v.city && v.city.name], ['Отрасль', v.industry && v.industry.name],
+      ['Требуемый опыт', JC.label('experience', v.required_experience)], ['График', JC.label('schedule', v.schedule)],
+      ['Занятость', JC.label('employment_type', v.employment_type)],
+    ].filter(f => f[1]).map(([k, val]) => `<div><span class="text-muted">${k}:</span> ${JC.esc(val)}</div>`).join('');
+    document.getElementById('content').innerHTML = `
+      <div class="row g-4">
+        <div class="col-lg-8"><div class="card shadow-sm"><div class="card-body p-4">
+          <div class="d-flex justify-content-between flex-wrap gap-2">
+            <h2 class="mb-1">${JC.esc(v.title)}</h2>
+            ${v.is_owner || (user && user.role === 'admin') ? `<div>${JC.badge('vacancy_status', v.status)}</div>` : ''}
+          </div>
+          <div class="salary fs-5 mb-3">${JC.esc(JC.salary(v.salary_min, v.salary_max, v.currency))}</div>
+          <div class="small mb-3">${facts}</div>
+          ${v.rejection_reason && v.is_owner ? `<div class="alert alert-danger"><b>Причина отклонения:</b> ${JC.esc(v.rejection_reason)}</div>` : ''}
+          <div class="pre-line">${JC.esc(v.description)}</div>
+          ${v.skills.length ? `<h5 class="mt-4">Ключевые навыки</h5><div>${JC.skillsHtml(v.skills)}</div>` : ''}
+          <div class="text-muted small mt-4">${v.published_at ? 'Опубликована ' + JC.date(v.published_at) : 'Создана ' + JC.date(v.created_at)}</div>
+        </div></div></div>
+        <div class="col-lg-4">
+          <div class="card shadow-sm mb-3"><div class="card-body d-flex gap-3 align-items-center">
+            ${e.logo_url ? `<img src="${JC.esc(e.logo_url)}" class="logo-sm" alt="">` : ''}
+            <a href="/company?id=${e.id}" class="fw-semibold text-decoration-none">${JC.esc(e.company_name)}</a>
+          </div></div>
+          <div id="actions"></div>
+          ${v.is_owner ? `<a href="/my/vacancies/edit?id=${v.id}" class="btn btn-outline-primary w-100">Редактировать</a>` : ''}
+        </div>
+      </div>`;
+  }
+
+  (async () => {
+    const user = await JC.page('vacancies', null);
+    try {
+      const v = await JC.api('GET', `/api/vacancies/${encodeURIComponent(JC.qs('id'))}`, undefined, { allow401: true });
+      document.title = v.title + ' — JobCraft';
+      render(v, user);
+      if (window.afterVacancyRender) window.afterVacancyRender(v, user);
+    } catch (err) { JC.alert(document.getElementById('alert'), err.message); }
+  })();
+</script>
+</body>
+</html>

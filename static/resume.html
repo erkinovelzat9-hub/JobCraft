@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Резюме — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <div id="alert" class="alert d-none"></div>
+  <div id="content"></div>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+  function years(birth) {
+    if (!birth) return '';
+    const b = new Date(birth), n = new Date();
+    let y = n.getFullYear() - b.getFullYear();
+    if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) y--;
+    return `${y} лет`;
+  }
+
+  function render(r, user) {
+    const p = r.job_seeker;
+    const photo = p.photo_url ? `<img src="${JC.esc(p.photo_url)}" class="avatar" alt="">` : '';
+    const contacts = r.contacts
+      ? `<div><b>E-mail:</b> ${r.contacts.email ? `<a href="mailto:${JC.esc(r.contacts.email)}">${JC.esc(r.contacts.email)}</a>` : '—'}</div>
+         <div><b>Телефон:</b> ${r.contacts.phone ? `<a href="tel:${JC.esc(r.contacts.phone)}">${JC.esc(r.contacts.phone)}</a>` : '—'}</div>`
+      : `<div class="text-muted small">${JC.esc(r.contacts_hidden_reason || 'Контакты скрыты')}</div>`;
+    const exps = r.experiences.map(e => `
+      <div class="mb-3"><div class="fw-semibold">${JC.esc(e.position)} — ${JC.esc(e.company)}</div>
+      <div class="text-muted small">${JC.date(e.start_date)} — ${e.end_date ? JC.date(e.end_date) : 'по настоящее время'}</div>
+      ${e.description ? `<div class="pre-line small mt-1">${JC.esc(e.description)}</div>` : ''}</div>`).join('') || '<p class="text-muted">Не указан</p>';
+    const edus = r.educations.map(e => `
+      <div class="mb-2"><div class="fw-semibold">${JC.esc(e.institution)}</div>
+      <div class="small text-muted">${[e.specialty, e.degree, e.graduation_year].filter(Boolean).map(JC.esc).join(', ')}</div></div>`).join('') || '<p class="text-muted">Не указано</p>';
+    const facts = [
+      ['Город', r.city && r.city.name], ['Отрасль', r.industry && r.industry.name],
+      ['Опыт', JC.label('experience', r.experience_level)], ['График', JC.label('schedule', r.schedule)],
+      ['Занятость', JC.label('employment_type', r.employment_type)],
+    ].filter(f => f[1]).map(([k, v]) => `<div><span class="text-muted">${k}:</span> ${JC.esc(v)}</div>`).join('');
+
+    document.getElementById('content').innerHTML = `
+      <div class="card shadow-sm"><div class="card-body p-4">
+        <div class="d-flex gap-4 flex-wrap">
+          ${photo}
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+              <div>
+                <div class="text-muted">${JC.esc(JC.personName(p))}${p.birth_date ? ', ' + years(p.birth_date) : ''}</div>
+                <h2 class="mb-1">${JC.esc(r.desired_position)}</h2>
+                <div class="salary fs-5">${r.desired_salary ? JC.money(r.desired_salary) + ' ' + JC.esc(r.currency) : 'Зарплата по договорённости'}</div>
+              </div>
+              <div class="text-end" id="actions">${r.is_owner || user.role === 'admin' ? JC.badge('resume_status', r.status) : ''}</div>
+            </div>
+            <div class="mt-3 small">${facts}</div>
+          </div>
+        </div>
+        ${r.rejection_reason && r.is_owner ? `<div class="alert alert-danger mt-3 mb-0"><b>Причина отклонения:</b> ${JC.esc(r.rejection_reason)}</div>` : ''}
+        <hr>
+        <div class="row g-4">
+          <div class="col-lg-8">
+            ${r.about ? `<h5>О себе</h5><p class="pre-line">${JC.esc(r.about)}</p>` : ''}
+            <h5>Опыт работы</h5>${exps}
+            <h5>Образование</h5>${edus}
+          </div>
+          <div class="col-lg-4">
+            <h5>Ключевые навыки</h5><div class="mb-3">${JC.skillsHtml(r.skills) || '<span class="text-muted">Не указаны</span>'}</div>
+            <h5>Контакты</h5>${contacts}
+            ${r.is_owner ? `<a href="/my/resumes/edit?id=${r.id}" class="btn btn-outline-primary btn-sm mt-3">Редактировать</a>` : ''}
+            <div id="extra" class="mt-3"></div>
+          </div>
+        </div>
+      </div></div>`;
+  }
+
+  (async () => {
+    const user = await JC.page('resume', ['job_seeker', 'employer', 'admin']);
+    try {
+      const r = await JC.api('GET', `/api/resumes/${encodeURIComponent(JC.qs('id'))}`);
+      document.title = r.desired_position + ' — JobCraft';
+      render(r, user);
+      if (window.afterResumeRender) window.afterResumeRender(r, user);
+    } catch (err) { JC.alert(document.getElementById('alert'), err.message); }
+  })();
+</script>
+</body>
+</html>

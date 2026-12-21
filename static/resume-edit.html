@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Резюме — JobCraft</title>
+  <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/css/app.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+<div class="container pb-5">
+  <h2 class="mb-4" id="title">Новое резюме</h2>
+  <div id="alert" class="alert d-none"></div>
+  <form id="form" class="card shadow-sm"><div class="card-body p-4">
+    <h5>Основное</h5>
+    <div class="row g-3 mb-4">
+      <div class="col-md-6"><label class="form-label">Желаемая должность *</label><input name="desired_position" class="form-control" maxlength="150" required></div>
+      <div class="col-md-3"><label class="form-label">Желаемая зарплата</label><input name="desired_salary" type="number" min="0" step="1000" class="form-control"></div>
+      <div class="col-md-3"><label class="form-label">Валюта</label><select name="currency" class="form-select"></select></div>
+      <div class="col-md-4"><label class="form-label">Город</label><select name="city_id" class="form-select"></select></div>
+      <div class="col-md-4"><label class="form-label">Отрасль</label><select name="industry_id" class="form-select"></select></div>
+      <div class="col-md-4"><label class="form-label">Опыт работы</label><select name="experience_level" class="form-select"></select></div>
+      <div class="col-md-6"><label class="form-label">График</label><select name="schedule" class="form-select"></select></div>
+      <div class="col-md-6"><label class="form-label">Тип занятости</label><select name="employment_type" class="form-select"></select></div>
+      <div class="col-12">
+        <label class="form-label">Ключевые навыки (через запятую)</label>
+        <input name="skills" class="form-control" list="skills-list" placeholder="Python, SQL, Английский язык">
+        <datalist id="skills-list"></datalist>
+      </div>
+      <div class="col-12"><label class="form-label">О себе</label><textarea name="about" rows="4" class="form-control" maxlength="10000"></textarea></div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center"><h5 class="m-0">Опыт работы</h5>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="add-exp">+ Добавить место работы</button></div>
+    <div id="experiences" class="mt-2 mb-4"></div>
+
+    <div class="d-flex justify-content-between align-items-center"><h5 class="m-0">Образование</h5>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="add-edu">+ Добавить</button></div>
+    <div id="educations" class="mt-2 mb-4"></div>
+
+    <p class="small text-muted">ФИО, фото и контакты берутся из <a href="/profile">профиля</a>.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-primary" data-submit="0">Сохранить</button>
+      <button class="btn btn-success" data-submit="1" id="save-submit">Сохранить и отправить на модерацию</button>
+      <a href="/my/resumes" class="btn btn-link">Отмена</a>
+    </div>
+  </div></form>
+</div>
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+  const alertBox = document.getElementById('alert');
+  const form = document.getElementById('form');
+  const id = JC.qs('id');
+
+  function expRow(e = {}) {
+    const div = document.createElement('div');
+    div.className = 'border rounded p-3 mb-2 exp-row';
+    div.innerHTML = `
+      <div class="row g-2">
+        <div class="col-md-6"><input class="form-control" data-f="company" placeholder="Компания *" maxlength="150" required value="${JC.esc(e.company)}"></div>
+        <div class="col-md-6"><input class="form-control" data-f="position" placeholder="Должность *" maxlength="150" required value="${JC.esc(e.position)}"></div>
+        <div class="col-md-4"><label class="small text-muted">Начало *</label><input type="date" class="form-control" data-f="start_date" required value="${JC.esc(e.start_date)}"></div>
+        <div class="col-md-4"><label class="small text-muted">Окончание (пусто — по наст. время)</label><input type="date" class="form-control" data-f="end_date" value="${JC.esc(e.end_date)}"></div>
+        <div class="col-md-4 d-flex align-items-end"><button type="button" class="btn btn-sm btn-outline-danger w-100 rm">Удалить</button></div>
+        <div class="col-12"><textarea class="form-control" data-f="description" rows="2" placeholder="Обязанности и достижения">${JC.esc(e.description)}</textarea></div>
+      </div>`;
+    div.querySelector('.rm').onclick = () => div.remove();
+    document.getElementById('experiences').append(div);
+  }
+
+  function eduRow(e = {}) {
+    const div = document.createElement('div');
+    div.className = 'border rounded p-3 mb-2 edu-row';
+    div.innerHTML = `
+      <div class="row g-2">
+        <div class="col-md-5"><input class="form-control" data-f="institution" placeholder="Учебное заведение *" maxlength="200" required value="${JC.esc(e.institution)}"></div>
+        <div class="col-md-3"><input class="form-control" data-f="specialty" placeholder="Специальность" value="${JC.esc(e.specialty)}"></div>
+        <div class="col-md-2"><input class="form-control" data-f="degree" placeholder="Степень" value="${JC.esc(e.degree)}"></div>
+        <div class="col-md-1"><input type="number" class="form-control" data-f="graduation_year" placeholder="Год" min="1950" max="2100" value="${JC.esc(e.graduation_year)}"></div>
+        <div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100 rm">×</button></div>
+      </div>`;
+    div.querySelector('.rm').onclick = () => div.remove();
+    document.getElementById('educations').append(div);
+  }
+
+  function rows(selector) {
+    return [...document.querySelectorAll(selector)].map(row => {
+      const obj = {};
+      row.querySelectorAll('[data-f]').forEach(el => { obj[el.dataset.f] = el.value.trim() === '' ? null : el.value.trim(); });
+      if ('graduation_year' in obj && obj.graduation_year) obj.graduation_year = Number(obj.graduation_year);
+      return obj;
+    });
+  }
+
+  document.getElementById('add-exp').onclick = () => expRow();
+  document.getElementById('add-edu').onclick = () => eduRow();
+
+  let submitAfter = false;
+  form.querySelectorAll('button[data-submit]').forEach(b => b.onclick = () => { submitAfter = b.dataset.submit === '1'; });
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const d = JC.formData(form);
+    const data = {
+      ...d,
+      desired_salary: d.desired_salary ? Number(d.desired_salary) : null,
+      city_id: d.city_id ? Number(d.city_id) : null,
+      industry_id: d.industry_id ? Number(d.industry_id) : null,
+      skills: (d.skills || '').split(',').map(s => s.trim()).filter(Boolean),
+      experiences: rows('.exp-row'),
+      educations: rows('.edu-row'),
+    };
+    try {
+      const saved = await JC.api(id ? 'PUT' : 'POST', id ? `/api/my/resumes/${id}` : '/api/my/resumes', data);
+      if (submitAfter && ['draft', 'rejected'].includes(saved.status)) await JC.api('POST', `/api/my/resumes/${saved.id}/submit`);
+      location.href = '/my/resumes';
+    } catch (err) { JC.alert(alertBox, err.message); }
+  };
+
+  (async () => {
+    await JC.page('my-resumes', ['job_seeker']);
+    const en = await JC.enums();
+    form.currency.innerHTML = JC.options(en.currency, '', 'Валюта');
+    form.schedule.innerHTML = JC.options(en.schedule, '', 'Не выбрано');
+    form.employment_type.innerHTML = JC.options(en.employment_type, '', 'Не выбрано');
+    form.experience_level.innerHTML = JC.options(en.experience, '', 'Не выбрано');
+    form.city_id.innerHTML = await JC.dirOptions('cities');
+    form.industry_id.innerHTML = await JC.dirOptions('industries');
+    document.getElementById('skills-list').innerHTML = (await JC.dir('skills')).map(s => `<option value="${JC.esc(s.name)}">`).join('');
+    if (id) {
+      document.getElementById('title').textContent = 'Редактирование резюме';
+      const r = await JC.api('GET', `/api/resumes/${id}`);
+      for (const f of ['desired_position', 'desired_salary', 'currency', 'schedule', 'employment_type', 'experience_level', 'about']) form[f].value = r[f] ?? '';
+      form.city_id.value = r.city ? r.city.id : '';
+      form.industry_id.value = r.industry ? r.industry.id : '';
+      form.skills.value = r.skills.join(', ');
+      r.experiences.forEach(expRow);
+      r.educations.forEach(eduRow);
+      if (r.status === 'published' || r.status === 'hidden') {
+        JC.alert(alertBox, 'После сохранения резюме снова пройдёт модерацию.', 'warning');
+      }
+    } else {
+      expRow();
+    }
+  })();
+</script>
+</body>
+</html>

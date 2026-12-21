@@ -5,6 +5,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app import config
 from app.enums import LABELS
+from app.files import ensure_media_dir
+from app.routers import admin, directories, profiles, resumes, vacancies
 from app.routers import auth as auth_router
 from app.security import auth
 
@@ -23,7 +25,8 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     return JSONResponse(status_code=422, content={"detail": "; ".join(messages), "errors": messages})
 
 
-app.include_router(auth_router.router)
+for r in (auth_router, directories, profiles, resumes, vacancies, admin):
+    app.include_router(r.router)
 
 
 @app.get("/api/enums", tags=["Справочники"], summary="Значения перечислений и их подписи")
@@ -37,6 +40,7 @@ def health():
 
 
 app.mount("/static", StaticFiles(directory=config.STATIC_DIR), name="static")
+app.mount("/media", StaticFiles(directory=ensure_media_dir()), name="media")
 
 
 def _page(name: str):
@@ -48,6 +52,23 @@ def index_page():
     return _page("index.html")
 
 
-@app.get("/dashboard", include_in_schema=False)
-def dashboard_page():
-    return _page("dashboard.html")
+# HTML-страницы: адрес -> файл в static/
+PAGES = {
+    "/dashboard": "dashboard.html",
+    "/profile": "profile.html",
+    "/my/resumes": "my-resumes.html",
+    "/my/resumes/edit": "resume-edit.html",
+    "/my/vacancies": "my-vacancies.html",
+    "/my/vacancies/edit": "vacancy-edit.html",
+    "/resume": "resume.html",
+    "/vacancy": "vacancy.html",
+    "/company": "company.html",
+}
+
+
+def _register_page(path: str, filename: str) -> None:
+    app.add_api_route(path, lambda: _page(filename), include_in_schema=False, methods=["GET"])
+
+
+for _path, _file in PAGES.items():
+    _register_page(_path, _file)
