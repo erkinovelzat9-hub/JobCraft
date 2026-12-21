@@ -6,11 +6,12 @@
   <title>Поиск резюме — JobCraft</title>
   <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
   <link href="/static/css/app.css" rel="stylesheet">
+  <script src="/static/js/theme.js"></script>
 </head>
 <body>
 <div id="nav"></div>
 <div class="container pb-5">
-  <form id="search-form" class="d-flex gap-2 mb-3">
+  <form id="search-form" class="jc-search d-flex gap-2">
     <input id="q" class="form-control form-control-lg" placeholder="Должность, навык или ключевое слово" maxlength="200">
     <button class="btn btn-primary btn-lg px-4">Найти</button>
   </form>
@@ -18,7 +19,7 @@
     <div class="col-lg-3" id="filters-box"></div>
     <div class="col-lg-9">
       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="m-0">Резюме <small class="text-muted fs-6" id="total"></small></h4>
+        <div><h1 class="jc-results-title m-0">Резюме</h1><div class="text-muted small" id="total"></div></div>
         <select id="sort" class="form-select form-select-sm w-auto">
           <option value="date">Сначала новые</option>
           <option value="salary_desc">По убыванию зарплаты</option>
@@ -41,18 +42,22 @@
       withIndustry: true,
       emptyText: 'Подходящих резюме не найдено.',
       renderItem: r => `
-        <div class="card shadow-sm mb-3"><div class="card-body d-flex gap-3">
-          ${r.job_seeker.photo_url ? `<img src="${JC.esc(r.job_seeker.photo_url)}" class="logo-sm" style="border-radius:50%" alt="">` : ''}
-          <div class="flex-grow-1">
-            <div class="d-flex justify-content-between gap-2">
-              <h5 class="mb-1"><a href="/resume?id=${r.id}" class="text-decoration-none">${JC.esc(r.desired_position)}</a></h5>
-              ${user.role === 'employer' ? Search.favButton('resumes', r.id, r.is_favorite) : ''}
+        <div class="card shadow-sm serp-item mb-3"><div class="card-body">
+          <div class="d-flex justify-content-between gap-3">
+            <div class="flex-grow-1">
+              <a href="/resume?id=${r.id}" class="serp-item__title">${JC.esc(r.desired_position)}</a>
+              <div class="serp-item__salary">${r.desired_salary ? JC.money(r.desired_salary) + ' ' + JC.esc(r.currency) : 'Зарплата не указана'}</div>
+              <div class="serp-item__meta">${JC.esc(JC.personName(r.job_seeker))}</div>
+              ${r.city ? `<div class="serp-item__meta">${JC.esc(r.city.name)}</div>` : ''}
             </div>
-            <div class="salary">${r.desired_salary ? JC.money(r.desired_salary) + ' ' + JC.esc(r.currency) : 'Зарплата не указана'}</div>
-            <div class="small">${JC.esc(JC.personName(r.job_seeker))}${r.city ? ' · ' + JC.esc(r.city.name) : ''}</div>
-            <div class="small text-muted mt-1">${[JC.label('experience', r.experience_level), JC.label('schedule', r.schedule), JC.label('employment_type', r.employment_type)].filter(Boolean).map(JC.esc).join(' · ')}</div>
-            <div class="mt-2">${JC.skillsHtml(r.skills)}</div>
-            <div class="small text-muted">Обновлено ${JC.date(r.updated_at)}</div>
+            ${r.job_seeker.photo_url ? `<div><img src="${JC.esc(r.job_seeker.photo_url)}" class="logo-sm" style="border-radius:50%" alt=""></div>` : ''}
+          </div>
+          <div class="serp-item__chips">${JC.chips([JC.label('experience', r.experience_level), JC.label('schedule', r.schedule), JC.label('employment_type', r.employment_type)])}</div>
+          ${r.skills && r.skills.length ? `<div>${JC.skillsHtml(r.skills.slice(0, 6))}</div>` : ''}
+          <div class="serp-item__actions">
+            <a href="/resume?id=${r.id}" class="btn btn-primary btn-sm">Открыть резюме</a>
+            ${user.role === 'employer' ? Search.favButton('resumes', r.id, r.is_favorite) : ''}
+            <span class="serp-item__date ms-auto">Обновлено ${JC.date(r.updated_at)}</span>
           </div>
         </div></div>`,
     });

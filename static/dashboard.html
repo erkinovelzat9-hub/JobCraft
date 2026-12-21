@@ -6,12 +6,19 @@
   <title>Личный кабинет — JobCraft</title>
   <link href="/static/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
   <link href="/static/css/app.css" rel="stylesheet">
+  <script src="/static/js/theme.js"></script>
 </head>
 <body>
 <div id="nav"></div>
-<div class="container">
-  <h2 class="mb-1" id="hello">Личный кабинет</h2>
-  <p class="text-muted" id="subtitle"></p>
+<div class="container pb-5">
+  <div class="jc-hero">
+    <h1 id="hello">Личный кабинет</h1>
+    <form id="hero-search" class="d-flex gap-2 d-none">
+      <input name="q" class="form-control form-control-lg" maxlength="200">
+      <button class="btn btn-primary btn-lg px-4">Найти</button>
+    </form>
+    <p class="text-muted mt-3 mb-0" id="subtitle"></p>
+  </div>
   <div class="row g-3" id="tiles"></div>
 </div>
 <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
@@ -19,21 +26,21 @@
 <script>
   const TILES = {
     job_seeker: [
-      ['/my/resumes', 'Мои резюме', 'Создавайте и редактируйте резюме, отправляйте их на модерацию.'],
-      ['/vacancies', 'Поиск вакансий', 'Ищите работу по городу, зарплате, графику и навыкам.'],
-      ['/my/responses', 'Мои отклики', 'Следите за статусами откликов и отзывайте их при необходимости.'],
-      ['/profile', 'Профиль', 'ФИО, фото, контакты и настройки их видимости.'],
+      ['/my/resumes', '📄 Мои резюме', 'Создавайте и редактируйте резюме, отправляйте их на модерацию.'],
+      ['/vacancies', '🔍 Поиск вакансий', 'Ищите работу по городу, зарплате, графику и навыкам.'],
+      ['/my/responses', '✉️ Мои отклики', 'Следите за статусами откликов и отзывайте их при необходимости.'],
+      ['/profile', '👤 Профиль', 'ФИО, фото, контакты и настройки их видимости.'],
     ],
     employer: [
-      ['/profile', 'Профиль компании', 'Название, логотип, описание, сайт и город.'],
-      ['/my/vacancies', 'Мои вакансии', 'Публикуйте вакансии и управляйте ими.'],
-      ['/resumes', 'Поиск резюме', 'Находите кандидатов и добавляйте их в избранное.'],
-      ['/employer/responses', 'Отклики', 'Просматривайте отклики и меняйте их статус.'],
+      ['/profile', '🏢 Профиль компании', 'Название, логотип, описание, сайт и город.'],
+      ['/my/vacancies', '📋 Мои вакансии', 'Публикуйте вакансии и управляйте ими.'],
+      ['/resumes', '🔍 Поиск резюме', 'Находите кандидатов и добавляйте их в избранное.'],
+      ['/employer/responses', '✉️ Отклики', 'Просматривайте отклики и меняйте их статус.'],
     ],
     admin: [
-      ['/admin', 'Модерация', 'Одобрение и отклонение вакансий и резюме.'],
-      ['/admin/users', 'Пользователи', 'Блокировка и разблокировка пользователей.'],
-      ['/admin/directories', 'Справочники', 'Города, отрасли и ключевые навыки.'],
+      ['/admin', '🛡️ Модерация', 'Одобрение и отклонение вакансий и резюме.'],
+      ['/admin/users', '👥 Пользователи', 'Блокировка и разблокировка пользователей.'],
+      ['/admin/directories', '📚 Справочники', 'Города, отрасли и ключевые навыки.'],
     ],
   };
 
@@ -41,18 +48,28 @@
     await JC.enums();
     const user = await JC.requireUser();
     await JC.nav('dashboard');
-    document.getElementById('hello').textContent = 'Добро пожаловать в JobCraft!';
-    document.getElementById('subtitle').textContent = `Вы вошли как ${user.email || user.phone} (${JC.label('role', user.role)}).`;
+    const HERO = {
+      job_seeker: ['Найдите работу, которая вам подходит', '/vacancies', 'Профессия, должность или компания'],
+      employer: ['Найдите подходящих сотрудников', '/resumes', 'Должность или ключевой навык'],
+      admin: ['Панель администратора', null, ''],
+    };
+    const [title, action, placeholder] = HERO[user.role];
+    document.getElementById('hello').textContent = title;
+    if (action) {
+      const form = document.getElementById('hero-search');
+      form.action = action; form.q.placeholder = placeholder; form.classList.remove('d-none');
+    }
+    document.getElementById('subtitle').textContent = `Вы вошли как ${user.email || user.phone} · ${JC.label('role', user.role)}`;
     const pages = JC.availablePages();
-    document.getElementById('tiles').innerHTML = TILES[user.role].map(([href, t, d]) => {
-      const ready = pages.includes(href);
+    document.getElementById('tiles').innerHTML = TILES[user.role].filter(([href]) => pages.includes(href)).map(([href, t, d]) => {
+      const [icon, ...rest] = t.split(' ');
       return `
-      <div class="col-sm-6 col-lg-4">
-        <div class="card shadow-sm h-100${ready ? '' : ' opacity-50'}"><div class="card-body">
-          <h5 class="card-title">${ready ? `<a href="${href}" class="stretched-link text-decoration-none">${t}</a>` : t}</h5>
-          <p class="card-text text-muted small">${d}</p>
-          ${ready ? '' : '<span class="badge bg-light text-muted">скоро</span>'}
-        </div></div>
+      <div class="col-sm-6 col-lg-3">
+        <a class="jc-tile" href="${href}">
+          <div class="jc-tile-icon">${icon}</div>
+          <h5>${rest.join(' ')}</h5>
+          <p>${d}</p>
+        </a>
       </div>`;
     }).join('');
   })();
