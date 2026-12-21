@@ -1,0 +1,65 @@
+# Обратный прокси JobCraft: HTTPS, редирект с HTTP, заголовки безопасности.
+# Переменные ${SERVER_NAME}, ${SSL_CERT}, ${SSL_KEY} подставляются образом nginx при старте (envsubst).
+
+upstream jobcraft_api {
+    server api:8000;
+    keepalive 16;
+}
+
+server {
+    listen 80;
+    server_name ${SERVER_NAME};
+
+    # Проверка домена для Let's Encrypt (certbot --webroot)
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${SERVER_NAME};
+
+    ssl_certificate     ${SSL_CERT};
+    ssl_certificate_key ${SSL_KEY};
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    client_max_body_size 6m;   # фото и логотипы до 5 МБ
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # Загруженные файлы и статика отдаются nginx напрямую
+    location /media/ {
+        alias /srv/media/;
+        expires 7d;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+    location /static/ {
+        alias /srv/static/;
+        expires 1h;
+    }
+
+    location / {
+        proxy_pass http://jobcraft_api;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+}
